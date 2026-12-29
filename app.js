@@ -584,7 +584,7 @@ function viewHome(){
       : '') +
 
     (done > 0 && done >= goal
-      ? '<p class="hint done-line">خلصت هدف النهارده. الشعلة هتفضل مولّعة لباقي اليوم.</p>'
+      ? '<p class="hint done-line">عاااش. خلصت هدف النهارده، والشعلة هتفضل مولّعة لباقي اليوم.</p>'
       : done === 0 && totalLessons() > 0
         ? '<p class="hint">الشعلة مستنياك. درس واحد يولّعها.</p>'
         : '') +
