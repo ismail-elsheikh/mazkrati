@@ -3,7 +3,7 @@
    لو غيّرت أي ملف من ملفات التطبيق (خصوصًا data/curriculum.json)
    غيّر الرقم في CACHE تحت، عشان النسخة القديمة تتمسح. */
 
-const CACHE = 'mazkrati-v7';
+const CACHE = 'mazkrati-v8';
 
 const ASSETS = [
   './',
