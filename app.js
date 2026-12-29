@@ -10,6 +10,64 @@ const LS_KEY = 'mazkrati.v1';
 const LS_BAK = 'mazkrati.v1.bak';
 const DEFAULTS = { examDate: '2027-06-26', dailyGoal: 4, neglectDays: 7, hideExtra: false };
 
+const MILESTONES = [3, 7, 14, 30, 60, 100];
+
+const MOTIV = [
+  'درس واحد النهارده أحسن من خطة كبيرة بكرة.',
+  'مش لازم تكون فايق، لازم تبدأ.',
+  'الامتحان بيقرب شوية كل يوم، وإنت كمان.',
+  'لو زهقت خد بريك، بس متسيبش اليوم يعدي فاضي.',
+  'المراجعة القصيرة بتفرق أكتر مما تتخيل.',
+  'مفيش حد بيذاكر كل حاجة، بس كل حد بيذاكر حاجة.',
+  'دوس درس وقوم، ده اللي بيعمل فرق.',
+  'إنت مش متأخر، إنت بس لسه في الطريق.',
+  'النهارده مش محتاج بطل، محتاج عشر دقايق.',
+  'اللي فات مش هيوقف اللي جاي.',
+  'لو الدنيا زحمة، درس واحد يكفي النهارده.',
+  'شغلك الصغير كل يوم بيجمع لوحده.',
+  'خد نفس، افتح الكتاب، وابدأ من أي حتة.',
+  'الملل جزء من الشغل، مش علامة إنك مش قادر.',
+  'أيام قليلة × شغل قليل = فرق كبير.',
+  'مش كل يوم هيبقى أحسن يوم، بس كل يوم بيتحسب.',
+  'فاكر أول درس بدأت بيه؟ إنت بعيد عنه.',
+  'الامتحان مش هيجيب حاجة جديدة، هو بس هيشوف اللي عملته.',
+  'متقارنش نفسك بحد، قارن نفسك بأول الأسبوع.',
+  'درس ورا درس، وده كل الحكاية.',
+  'لو حسيت إنك مش فاهم، دي بداية سؤال مش نهاية العالم.',
+  'النهارده هدف صغير، وبكرة هدف صغير تاني.',
+  'المذاكرة مش مزاج، هي موعد.',
+  'خليك مع اللي بتعمله، مش مع اللي فاضل.',
+  'براحتك، بس متسيبش الشعلة تطفى.',
+  'أحسن حاجة في اليوم اللي بتذاكر فيه إنك بتنام مرتاح.',
+  'لو عدا اليوم من غير درس، بكرة يوم جديد ومفيش محاكمة.',
+  'اللي بيذاكر شوية كل يوم بيسبق اللي بيذاكر مرة في الأسبوع.',
+  'إنت بتعمل حاجة كتير من الناس بتأجلها.',
+  'دقيقتين مراجعة أحسن من ساعة تفكير إنك لازم تذاكر.',
+  'الشغل الصغير اللي بتعمله النهارده هو اللي هيفضل معاك.',
+  'مفيش وقت مثالي، فيه بس وقت بتبدأ فيه.',
+  'الكتاب مش هيعضك، افتحه.',
+  'يوم ورا يوم، والامتحان بيسلم عليك.',
+  'لو تعبت ارتاح، بس ارجع.',
+  'اللي إنت فيه ده مش سهل، ومحدش قال إنه سهل.',
+  'خد الدرجة الصغيرة النهارده، الكبيرة بتبني عليها.',
+  'مش محتاج تخلص كل حاجة، محتاج تبدأ حاجة.',
+  'سلسلتك مش رقم، هي دليل إنك بتظهر كل يوم.',
+  'إنت بتعمل ده لنفسك، مش لحد تاني.'
+];
+
+const MILESTONE_LINES = {
+  3: 'تلات أيام ورا بعض. الحكاية بدأت خلاص.',
+  7: 'أسبوع كامل من غير ما تسيب يوم. ده مش صدفة.',
+  14: 'أسبوعين. بقيت واحد من الناس اللي بيعملوا حاجة كل يوم.',
+  30: 'شهر كامل. الرقم ده مش صغير.',
+  60: 'شهرين على بعض. اللي بتعمله ده مش شغل يوم وخلاص.',
+  100: 'مية يوم. مفيش حاجة محتاجة كلام بعد كده.'
+};
+
+const BREAK_LINE = 'السلسلة اتقطعت، ومفيش مشكلة. ابدأ بدرس واحد النهارده والعداد يرجع يمشي.';
+
+const FLAME_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fo" d="M12 2.2c3.4 4.3 6.2 6.9 6.2 10.9a6.2 6.2 0 1 1-12.4 0C5.8 9.1 8.6 6.5 12 2.2z"/><path class="fi" d="M12 8.9c1.7 2.1 3 3.4 3 5.3a3 3 0 1 1-6 0c0-1.9 1.3-3.2 3-5.3z"/></svg>';
+
 const ICONS = {
   gear: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   back: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
@@ -31,11 +89,16 @@ let SUBJECTS = [];
 let LESSONS = new Map();
 let sheetSubject = null;
 let addFor = null;
+let flamePop = false;
 let lastLog = null;
 let toastTimer = null;
 
 function blankState(){
-  return { v: 1, settings: Object.assign({}, DEFAULTS), lessons: {}, sessions: [], custom: {} };
+  return {
+    v: 1, settings: Object.assign({}, DEFAULTS),
+    lessons: {}, sessions: [], custom: {},
+    milestones: {}, noticeDay: ''
+  };
 }
 
 function normalize(raw){
@@ -62,6 +125,13 @@ function normalize(raw){
       out.lessons[key] = { state: st, last: typeof v.last === 'string' ? v.last : '' };
     }
   }
+
+  if (s.milestones && typeof s.milestones === 'object') {
+    for (const k of Object.keys(s.milestones)) {
+      if (MILESTONES.indexOf(Number(k)) >= 0 && typeof s.milestones[k] === 'string') out.milestones[k] = s.milestones[k];
+    }
+  }
+  if (typeof s.noticeDay === 'string') out.noticeDay = s.noticeDay;
 
   if (s.custom && typeof s.custom === 'object') {
     for (const unitKey of Object.keys(s.custom)) {
@@ -440,6 +510,41 @@ function countdownCard(t){
   '</div>';
 }
 
+function flameLevel(s){
+  if (s <= 0) return 0;
+  if (s <= 2) return 1;
+  if (s <= 6) return 2;
+  if (s <= 13) return 3;
+  if (s <= 29) return 4;
+  return 5;
+}
+
+function motivFor(day){
+  let h = 0;
+  for (let i = 0; i < day.length; i++) h = (h * 31 + day.charCodeAt(i)) % 100000;
+  return MOTIV[h % MOTIV.length];
+}
+
+function streakCard(t, s, done, goal){
+  const lit = countToday(t) > 0;
+  const goalMet = done > 0 && done >= goal;
+  const lvl = goalMet ? 5 : flameLevel(s);
+  const cls = 'flame-box ' + (lit ? 'lit l' + lvl : 'cold') + (flamePop ? ' pop' : '');
+  const label = lit ? 'الشعلة مولّعة' : 'الشعلة مطفية';
+  return '<div class="card stat streak">' +
+    '<div class="streak-row">' +
+      '<div class="' + cls + '" role="img" aria-label="' + label + '">' + FLAME_SVG +
+        '<span class="flame-cap">الشعلة</span>' +
+      '</div>' +
+      '<div class="streak-text">' +
+        '<div class="stat-num">' + s + '</div>' +
+        '<div class="stat-lbl">' + (s === 0 ? 'لسه ما بدأتش' : s === 1 ? 'يوم مذاكرة' : 'أيام مذاكرة ورا بعض') + '</div>' +
+      '</div>' +
+    '</div>' +
+    '<p class="motiv">' + esc(motivFor(t)) + '</p>' +
+  '</div>';
+}
+
 function viewHome(){
   const t = todayKey();
   const s = streak(t);
@@ -458,16 +563,12 @@ function viewHome(){
   '<div class="home-body">' +
     countdownCard(t) +
 
-    '<div class="grid2">' +
-      '<div class="card stat">' +
-        '<div class="stat-num">' + s + '</div>' +
-        '<div class="stat-lbl">' + (s === 0 ? 'لسه ما بدأتش' : s === 1 ? 'يوم مذاكرة' : 'أيام مذاكرة ورا بعض') + '</div>' +
-      '</div>' +
-      '<div class="card stat">' +
-        '<div class="stat-num">' + done + '<span class="of">/' + goal + '</span></div>' +
-        '<div class="stat-lbl">دروس النهارده</div>' +
-        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
-      '</div>' +
+    streakCard(t, s, done, goal) +
+
+    '<div class="card stat goal-card">' +
+      '<div class="stat-num">' + done + '<span class="of">/' + goal + '</span></div>' +
+      '<div class="stat-lbl">دروس النهارده</div>' +
+      '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
     '</div>' +
 
     lastStudiedLine() +
@@ -482,9 +583,11 @@ function viewHome(){
       ? '<p class="hint">ملف المنهج مش موجود. لازم ملف <b>data/curriculum.json</b> يتحط جنب التطبيق.</p>'
       : '') +
 
-    (!started && totalLessons() > 0
-      ? '<p class="hint">أول درس النهارده بيفتح السلسلة. دوس «سجّل مذاكرة» واختار المادة والدرس.</p>'
-      : '') +
+    (done > 0 && done >= goal
+      ? '<p class="hint done-line">خلصت هدف النهارده. الشعلة هتفضل مولّعة لباقي اليوم.</p>'
+      : done === 0 && totalLessons() > 0
+        ? '<p class="hint">الشعلة مستنياك. درس واحد يولّعها.</p>'
+        : '') +
   '</div>' +
 
   '<button class="cta dock" data-action="open-sheet">' +
@@ -789,6 +892,7 @@ function logLesson(key, st){
   const d = todayKey();
   const prev = state.lessons[key] ? Object.assign({}, state.lessons[key]) : null;
 
+  const firstToday = countToday(d) === 0;
   state.lessons[key] = { state: st, last: d };
   state.sessions.push({ d: d, ts: Date.now(), k: key, s: info.subjectId, st: st });
 
@@ -796,7 +900,16 @@ function logLesson(key, st){
   lastLog = { key: key, prev: prev };
 
   closeSheet();
+  flamePop = firstToday;
   render();
+  flamePop = false;
+
+  const nowStreak = streak(d);
+  if (MILESTONES.indexOf(nowStreak) >= 0 && !state.milestones[nowStreak]) {
+    state.milestones[nowStreak] = d;
+    save();
+    showMilestone(nowStreak);
+  }
   toast((st === 'done' ? 'تمام · ' : 'مراجعة · ') + info.subjectName + ' · ' + info.name,
     { label: 'تراجع', fn: undoLog });
 }
@@ -833,6 +946,44 @@ function clearLesson(key){
   delete state.lessons[key];
   save();
   render();
+}
+
+/* ---------------- الشعلة والرسايل ---------------- */
+
+function showMilestone(n){
+  const el = document.getElementById('overlay');
+  if (!el) return;
+  el.querySelector('.overlay-num').textContent = n + ' ' + (n === 1 ? 'يوم' : 'أيام');
+  el.querySelector('.overlay-line').textContent = MILESTONE_LINES[n] || '';
+  el.hidden = false;
+  el.setAttribute('aria-hidden', 'false');
+}
+
+function hideMilestone(){
+  const el = document.getElementById('overlay');
+  if (!el) return;
+  el.hidden = true;
+  el.setAttribute('aria-hidden', 'true');
+}
+
+function checkStreakBreak(){
+  const t = todayKey();
+  const days = Array.from(studiedDaysSet()).sort();
+  if (!days.length) return;
+  const last = days[days.length - 1];
+  if (daysBetween(last, t) < 2) return;
+
+  let run = 1;
+  for (let i = days.length - 1; i > 0; i--) {
+    if (daysBetween(days[i - 1], days[i]) === 1) run++;
+    else break;
+  }
+  if (run < 2) return;
+  if (state.noticeDay === t) return;
+
+  state.noticeDay = t;
+  save();
+  toast(BREAK_LINE);
 }
 
 /* ---------------- دروس من عند الطالب ---------------- */
@@ -1072,6 +1223,11 @@ document.addEventListener('click', function(e){
     return;
   }
 
+  if (action === 'close-overlay') {
+    hideMilestone();
+    return;
+  }
+
   if (action === 'clear-review') {
     const key = el.dataset.key;
     setLessonState(key, 'done');
@@ -1131,6 +1287,8 @@ async function init(){
   render();
   await loadCurriculum();
   render();
+
+  checkStreakBreak();
 
   if ('serviceWorker' in navigator) {
     try { await navigator.serviceWorker.register('./sw.js'); }
