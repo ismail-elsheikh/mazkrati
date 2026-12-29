@@ -85,6 +85,7 @@ function safeSet(k, v){
 
 let state = loadState();
 let CURRICULUM = null;
+let CURRICULUM_STATUS = 'loading'; // loading | ready | error
 let SUBJECTS = [];
 let LESSONS = new Map();
 let sheetSubject = null;
@@ -258,16 +259,33 @@ function esc(s){
 
 /* ---------------- المنهج ---------------- */
 
+async function fetchCurriculum(){
+  const res = await fetch('./data/curriculum.json', { cache: 'no-cache' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  if (!data || !Array.isArray(data.subjects)) throw new Error('شكل الملف غريب');
+  return data;
+}
+
+// بنحاول مرتين قبل ما نعلن إن فيه مشكلة. الحالة بتتفرّق بين «بيحمّل» و«فشل»،
+// عشان أول فتح ما يبانش كإن الملف ناقص.
 async function loadCurriculum(){
-  try {
-    const res = await fetch('./data/curriculum.json', { cache: 'no-cache' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    CURRICULUM = await res.json();
-  } catch (err) {
-    CURRICULUM = null;
-    console.warn('curriculum not loaded', err);
+  CURRICULUM_STATUS = 'loading';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      CURRICULUM = await fetchCurriculum();
+      CURRICULUM_STATUS = 'ready';
+      buildIndex();
+      return true;
+    } catch (err) {
+      console.warn('curriculum load attempt ' + (attempt + 1) + ' failed', err);
+      if (attempt === 0) await new Promise(r => setTimeout(r, 700));
+    }
   }
+  CURRICULUM = null;
+  CURRICULUM_STATUS = 'error';
   buildIndex();
+  return false;
 }
 
 function buildIndex(){
@@ -579,9 +597,12 @@ function viewHome(){
         '</button>'
       : '') +
 
-    (CURRICULUM === null
-      ? '<p class="hint">ملف المنهج مش موجود. لازم ملف <b>data/curriculum.json</b> يتحط جنب التطبيق.</p>'
-      : '') +
+    (CURRICULUM_STATUS === 'loading'
+      ? '<p class="hint loading-line">بنجهّز المنهج…</p>'
+      : CURRICULUM_STATUS === 'error'
+        ? '<p class="hint">المنهج مش عارف ينزل دلوقتي.</p>' +
+          '<button class="btn ghost retry-curriculum" data-action="retry-curriculum">حاول تاني</button>'
+        : '') +
 
     (done > 0 && done >= goal
       ? '<p class="hint done-line">عاااش. خلصت هدف النهارده، والشعلة هتفضل مولّعة لباقي اليوم.</p>'
@@ -596,6 +617,19 @@ function viewHome(){
 }
 
 function emptyCurriculumCard(){
+  if (CURRICULUM_STATUS === 'loading') {
+    return '<div class="card empty">' +
+      '<div class="empty-t">بنجهّز المنهج…</div>' +
+      '<p>ثانية واحدة وهتلاقي المواد والدروس هنا.</p>' +
+    '</div>';
+  }
+  if (CURRICULUM_STATUS === 'error') {
+    return '<div class="card empty">' +
+      '<div class="empty-t">المنهج مش عارف ينزل</div>' +
+      '<p>جرب تاني، ولو فضل كده اتأكد إن ملف data/curriculum.json موجود جنب التطبيق.</p>' +
+      '<button class="btn ghost" data-action="retry-curriculum">حاول تاني</button>' +
+    '</div>';
+  }
   return '<div class="card empty">' +
     '<div class="empty-t">الدروس لسه مش متحمّلة</div>' +
     '<p>المنهج بيوصل في ملف لوحده، وأول ما ينزل هتلاقي الدروس هنا على طول. لحد ساعتها مفيش دروس تتسجل.</p>' +
@@ -861,8 +895,14 @@ function renderSheet(){
 
   if (!withLessons.length) {
     chipsEl.innerHTML = '';
-    listEl.innerHTML = '<div class="empty"><div class="empty-t">مفيش دروس متحملة</div>' +
-      '<p>أول ما ملف المنهج ينزل، الدروس هتظهر هنا وتسجلها بتدوسة واحدة.</p></div>';
+    listEl.innerHTML = CURRICULUM_STATUS === 'loading'
+      ? '<div class="empty"><div class="empty-t">بنجهّز المنهج…</div>' +
+        '<p>ثانية واحدة والدروس تظهر هنا.</p></div>'
+      : CURRICULUM_STATUS === 'error'
+        ? '<div class="empty"><div class="empty-t">المنهج مش عارف ينزل</div>' +
+          '<p>اقفل الشيت وجرب «حاول تاني» من الشاشة.</p></div>'
+        : '<div class="empty"><div class="empty-t">مفيش دروس متحملة</div>' +
+          '<p>أول ما ملف المنهج ينزل، الدروس هتظهر هنا وتسجلها بتدوسة واحدة.</p></div>';
     return;
   }
 
@@ -1232,6 +1272,16 @@ document.addEventListener('click', function(e){
     const key = el.dataset.key;
     setLessonState(key, 'done');
     toast('خلصت المراجعة');
+    return;
+  }
+
+  if (action === 'retry-curriculum') {
+    CURRICULUM_STATUS = 'loading';
+    render();
+    loadCurriculum().then(function(ok){
+      render();
+      if (!ok) toast('لسه مش عارف ينزل. جرب تاني بعد شوية.');
+    });
     return;
   }
 
