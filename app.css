@@ -431,3 +431,8 @@ h1,h2,h3,p{margin:0}
   .stat-num{font-size:26px}
   .cta{font-size:17px}
 }
+
+/* حالة تحميل المنهج */
+.loading-line { opacity: .75; }
+.retry-curriculum { margin: 10px auto 0; display: block; width: auto; min-height: 46px; padding: 0 26px; font-size: 15px; }
+.empty .btn { margin-top: 10px; }
