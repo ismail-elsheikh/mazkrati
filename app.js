@@ -8,7 +8,7 @@
 
 const LS_KEY = 'mazkrati.v1';
 const LS_BAK = 'mazkrati.v1.bak';
-const DEFAULTS = { examDate: '2027-06-26', dailyGoal: 4, neglectDays: 7, hideExtra: false };
+const DEFAULTS = { examDate: '2027-06-26', dailyGoal: 2, neglectDays: 7, hideExtra: false };
 
 const MILESTONES = [3, 7, 14, 30, 60, 100];
 
