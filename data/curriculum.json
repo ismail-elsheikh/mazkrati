@@ -12,7 +12,7 @@
  "book_data_file": "https://studentbooks.moe.gov.eg/Books/Books-sec/books.json",
  "term_note": "المكتبة نشرت كتب الفصل الدراسي الأول فقط حتى تاريخ إعداد الفهرس (96 كتابًا لكل الصفوف الثانوية، كلها للفصل الأول). كتب الفصل الدراسي الثاني لم تُنشر بعد على المنصة. كتاب اللغة الإنجليزية وحده يحتوي الترمين معًا.",
  "subject_count": 10,
- "lesson_row_count": 329,
+ "lesson_row_count": 364,
  "subjects": [
   {
    "id": "arabic",
@@ -1100,99 +1100,162 @@
    "pdf_pages": 127,
    "in_total": false,
    "marks": 40,
-   "index_location": "Tableau des contenus، ص 5-6 من ملف الـPDF؛ وعناوين الدروس (Leçons) من Sommaire الخاص بكراسة التدريبات ص 79",
-   "note": "المادة غير مضافة للمجموع (نجاح ورسوب فقط) في نظام 2026/2027. عناوين الوحدات من جدول محتويات الكتاب، وعناوين الدروس من فهرس كراسة التدريبات لأن جدول محتويات الكتاب يعرض أهداف التواصل لا عناوين الدروس.",
+   "index_location": "قائمة الطالب: 4 وحدات و33 درسًا (كل درس نقطة نحوية) — والمفردات سطر واحد في وصف الوحدة",
+   "note": "المادة غير مضافة للمجموع (نجاح ورسوب فقط). الوحدات والدروس منقولة حرفيًا وبترتيب الطالب من كتاب Club@dos plus 3، وبدون أرقام صفحات. كل درس نقطة نحوية لأن هذا ما يراجعه الطالب. المفردات في حقل description لكل وحدة كسطر واحد، وليست صفوفًا. عناوين الوحدات والدروس بالفرنسية والعربية كما كتبها.",
    "units": [
     {
-     "title": "Unité 1 - Le Club des sportifs (p. 06-19)",
+     "title": "Unit 1: Le Club des sportifs — نادي الرياضيين",
+     "description": "Vocabulary: sports, equipment and places, obligation, opinion, suggesting and accepting or refusing.",
      "lessons": [
       {
-       "title": "Leçon 1 - Dire quel sport on fait",
-       "page": 80
+       "title": "Faire, Jouer, Pratiquer — أفعال ممارسة الرياضة",
+       "page": null
       },
       {
-       "title": "Leçon 2 - Exprimer la possession",
-       "page": 82
+       "title": "Les adjectifs possessifs — صفات الملكية",
+       "page": null
       },
       {
-       "title": "Leçon 3 - Proposer, accepter ou refuser des activités",
-       "page": 84
+       "title": "Les adjectifs démonstratifs — صفات الإشارة",
+       "page": null
+      },
+      {
+       "title": "L'impératif — صيغة الأمر",
+       "page": null
+      },
+      {
+       "title": "Les pronoms sujets — ضمائر الفاعل",
+       "page": null
+      },
+      {
+       "title": "Les pronoms toniques — ضمائر التوكيد",
+       "page": null
+      },
+      {
+       "title": "Les pronoms COD — ضمائر المفعول المباشر",
+       "page": null
+      },
+      {
+       "title": "Les pronoms COI — ضمائر المفعول غير المباشر",
+       "page": null
+      },
+      {
+       "title": "L'interrogation négative — الاستفهام المنفي",
+       "page": null
       }
      ]
     },
     {
-     "title": "Unité 2 - Le Club des gourmands (p. 20-35)",
+     "title": "Unit 2: Le Club des gourmands — نادي محبي الطعام",
+     "description": "Vocabulary: food and drink, the food pyramid, supermarket sections, polite ordering, buying and quantities.",
      "lessons": [
       {
-       "title": "Leçon 1 - Parler des aliments et des boissons",
-       "page": 88
+       "title": "Les verbes pour manger et boire — أفعال الأكل والشرب",
+       "page": null
       },
       {
-       "title": "Leçon 2 - Parler de quelque chose sans dire son nom",
-       "page": 90
+       "title": "Les quantités précises — الكميات المحددة",
+       "page": null
       },
       {
-       "title": "Leçon 3 - Exprimer des quantités",
-       "page": 92
+       "title": "Les quantités imprécises — الكميات غير المحددة",
+       "page": null
+      },
+      {
+       "title": "Les articles partitifs — أدوات التجزئة",
+       "page": null
+      },
+      {
+       "title": "Le pronom EN — الضمير EN",
+       "page": null
+      },
+      {
+       "title": "Les nombres cardinaux et ordinaux — الأعداد الأصلية والترتيبية",
+       "page": null
+      },
+      {
+       "title": "Le comparatif — المقارنة",
+       "page": null
+      },
+      {
+       "title": "Commander et acheter poliment — الطلب والشراء بطريقة مهذبة",
+       "page": null
       }
      ]
     },
     {
-     "title": "Unité 3 - Le Club des explorateurs (p. 38-51)",
+     "title": "Unit 3: Le Club des explorateurs — نادي المستكشفين",
+     "description": "Vocabulary: farm animals, the countryside, rural activities, saying what you can do, describing past events.",
      "lessons": [
       {
-       "title": "Leçon 1 - Dire ce qu'on sait faire",
-       "page": 96
+       "title": "Le verbe Savoir — فعل المعرفة",
+       "page": null
       },
       {
-       "title": "Leçon 2 - Demander et donner une explication",
-       "page": 98
+       "title": "Le féminin — التأنيث",
+       "page": null
       },
       {
-       "title": "Leçon 3 - Raconter au passé",
-       "page": 100
+       "title": "Le pluriel — الجمع",
+       "page": null
+      },
+      {
+       "title": "La négation — النفي",
+       "page": null
+      },
+      {
+       "title": "Le présent — زمن المضارع",
+       "page": null
+      },
+      {
+       "title": "Le futur proche — المستقبل القريب",
+       "page": null
+      },
+      {
+       "title": "Le passé récent — الماضي القريب",
+       "page": null
+      },
+      {
+       "title": "Le passé composé — الماضي المركب",
+       "page": null
+      },
+      {
+       "title": "Le participe passé — تكوين اسم المفعول",
+       "page": null
       }
      ]
     },
     {
-     "title": "Unité 4 - Le Club des voyageurs (p. 52-67)",
+     "title": "Unit 4: Le Club des voyageurs — نادي المسافرين",
+     "description": "Vocabulary: transport, shops and staff, body parts, pain and feeling, travel and getting around.",
      "lessons": [
       {
-       "title": "Leçon 1 - Parler des moyens de transport",
-       "page": 104
+       "title": "Les verbes de mouvement et les transports — أفعال الحركة ووسائل المواصلات",
+       "page": null
       },
       {
-       "title": "Leçon 2 - Dire où on est / où on va",
-       "page": 106
+       "title": "Les prépositions avec les moyens de transport — حروف الجر مع وسائل المواصلات",
+       "page": null
       },
       {
-       "title": "Leçon 3 - Exprimer la douleur physique, des sensations",
-       "page": 108
-      }
-     ]
-    },
-    {
-     "title": "ملاحق الكتاب (كما في جدول المحتويات)",
-     "lessons": [
-      {
-       "title": "Aide-Mémoire (p. 36-37)",
-       "page": 36
+       "title": "Exprimer la douleur — التعبير عن الألم الجسدي",
+       "page": null
       },
       {
-       "title": "Aide-Mémoire (p. 68-69)",
-       "page": 68
+       "title": "Exprimer les sentiments — التعبير عن المشاعر والأحاسيس",
+       "page": null
       },
       {
-       "title": "Précis grammatical (p. 70-77)",
-       "page": 70
+       "title": "La préposition Chez — حرف الجر Chez",
+       "page": null
       },
       {
-       "title": "Cahier d'exercices (p. 79-110)",
-       "page": 79
+       "title": "Le pronom Y — الضمير Y",
+       "page": null
       },
       {
-       "title": "En route du DELF (p. 112-115)",
-       "page": 112
+       "title": "Demander et exprimer le lieu — السؤال عن الأماكن والتعبير عن المكان",
+       "page": null
       }
      ]
     }
@@ -1206,82 +1269,186 @@
    "pdf_pages": 201,
    "in_total": true,
    "marks": 60,
-   "index_location": "المحتويات، ص 3 من ملف الـPDF",
-   "note": "عنوان الوحدة الأولى مطبوع في الكتاب \"الكهربية التيارية والكهرومغناطيسية\" ونُقل كما هو. الفهرس يعرض الوحدات والفصول فقط (لا دروس أصغر).",
+   "index_location": "قائمة الطالب: وحدتان، ثمانية فصول، 33 درسًا — للكتاب المقرر 2026/2027",
+   "note": "المادة مضافة للمجموع بـ60 درجة. البنية من قائمة الطالب: وحدتان وثمانية فصول و33 درسًا، بدون أرقام صفحات. كل فصل وحدة في الملف، وحقل group يحمل اسم الوحدة الأصلية (الوحدة الأولى أو الثانية) لعرضه سطرًا باهتًا فوق عنوان الفصل. عناوين الفصول والترتيب من الكتاب، أما الدروس الفرعية فهي تفصيل موضوعي لا عناوين دروس مطبوعة في الكتاب.",
    "units": [
     {
-     "title": "الوحدة الأولى : الكهربية التيارية والكهرومغناطيسية (ص 1 - 100)",
+     "title": "الفصل الأول: التيار الكهربي وقانون أوم وقانونا كيرشوف",
+     "group": "الوحدة الأولى: الكهربية التيارية والكهرومغناطيسية",
      "lessons": [
       {
-       "title": "الفصل الأول : التيار الكهربي وقانون أوم وقانونا كيرتشوف",
-       "page": 2
+       "title": "التيار الكهربي",
+       "page": null
       },
       {
-       "title": "الفصل الثاني : التأثير المغناطيسي والتيار الكهربي",
-       "page": 25
+       "title": "المقاومة الكهربية",
+       "page": null
       },
       {
-       "title": "الفصل الثالث : الحث الكهرومغناطيسي",
-       "page": 54
+       "title": "توصيل المقاومات",
+       "page": null
       },
       {
-       "title": "الفصل الرابع : دوائر التيار المتردد",
-       "page": 90
+       "title": "القوة الدافعة الكهربية",
+       "page": null
+      },
+      {
+       "title": "قانونا كيرشوف",
+       "page": null
+      },
+      {
+       "title": "القدرة والطاقة الكهربية",
+       "page": null
       }
      ]
     },
     {
-     "title": "الوحدة الثانية : مقدمة في الفيزياء الحديثة (ص 106 - 174)",
+     "title": "الفصل الثاني: التأثير المغناطيسي للتيار الكهربي وأجهزة القياس الكهربي",
+     "group": "الوحدة الأولى: الكهربية التيارية والكهرومغناطيسية",
      "lessons": [
       {
-       "title": "الفصل الخامس : ازدواجية الموجة والجسيم",
-       "page": 107
+       "title": "المجال المغناطيسي للتيار الكهربي",
+       "page": null
       },
       {
-       "title": "الفصل السادس : الأطياف الذرية",
-       "page": 121
+       "title": "القوة المغناطيسية",
+       "page": null
       },
       {
-       "title": "الفصل السابع : الليزر",
-       "page": 134
-      },
-      {
-       "title": "الفصل الثامن : الإلكترونيات الحديثة",
-       "page": 154
+       "title": "أجهزة القياس الكهربي",
+       "page": null
       }
      ]
     },
     {
-     "title": "أسئلة وتدريبات عامة للمراجعة (ص 175 - 181)",
+     "title": "الفصل الثالث: الحث الكهرومغناطيسي",
+     "group": "الوحدة الأولى: الكهربية التيارية والكهرومغناطيسية",
      "lessons": [
       {
-       "title": "أسئلة وتدريبات عامة للمراجعة",
-       "page": 175
+       "title": "الفيض المغناطيسي",
+       "page": null
+      },
+      {
+       "title": "الحث الكهرومغناطيسي",
+       "page": null
+      },
+      {
+       "title": "القوة الدافعة الكهربية الحركية",
+       "page": null
+      },
+      {
+       "title": "الحث الذاتي والحث المتبادل",
+       "page": null
       }
      ]
     },
     {
-     "title": "ملاحق",
+     "title": "الفصل الرابع: دوائر التيار المتردد",
+     "group": "الوحدة الأولى: الكهربية التيارية والكهرومغناطيسية",
      "lessons": [
       {
-       "title": "ملحق 1 : الرموز والأبعاد ووحدات الكميات الفيزيائية",
-       "page": 183
+       "title": "التيار المتردد",
+       "page": null
       },
       {
-       "title": "ملحق 2 : الثوابت الفيزيائية الأساسية",
-       "page": 186
+       "title": "دوائر التيار المتردد",
+       "page": null
       },
       {
-       "title": "ملحق 3 : البادئات القياسية",
-       "page": 188
+       "title": "المفاعلة والمعاوقة",
+       "page": null
       },
       {
-       "title": "ملحق 4 : الحروف الأبجدية اليونانية",
-       "page": 189
+       "title": "الرنين في دوائر التيار المتردد",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "الفصل الخامس: ازدواجية الموجة والجسيم",
+     "group": "الوحدة الثانية: مقدمة في الفيزياء الحديثة",
+     "lessons": [
+      {
+       "title": "طبيعة الضوء",
+       "page": null
       },
       {
-       "title": "ملحق 5 : بعض مواقع الفيزياء على شبكة الإنترنت",
-       "page": 190
+       "title": "طاقة الفوتون",
+       "page": null
+      },
+      {
+       "title": "التأثير الكهروضوئي",
+       "page": null
+      },
+      {
+       "title": "موجات المادة",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "الفصل السادس: الأطياف الذرية",
+     "group": "الوحدة الثانية: مقدمة في الفيزياء الحديثة",
+     "lessons": [
+      {
+       "title": "الأطياف الذرية",
+       "page": null
+      },
+      {
+       "title": "نموذج بور للذرة",
+       "page": null
+      },
+      {
+       "title": "طيف ذرة الهيدروجين",
+       "page": null
+      },
+      {
+       "title": "الأشعة السينية",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "الفصل السابع: الليزر",
+     "group": "الوحدة الثانية: مقدمة في الفيزياء الحديثة",
+     "lessons": [
+      {
+       "title": "مقدمة عن الليزر",
+       "page": null
+      },
+      {
+       "title": "إنتاج شعاع الليزر",
+       "page": null
+      },
+      {
+       "title": "خصائص الليزر",
+       "page": null
+      },
+      {
+       "title": "تطبيقات الليزر",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "الفصل الثامن: الإلكترونيات الحديثة",
+     "group": "الوحدة الثانية: مقدمة في الفيزياء الحديثة",
+     "lessons": [
+      {
+       "title": "أشباه الموصلات",
+       "page": null
+      },
+      {
+       "title": "الوصلة الثنائية",
+       "page": null
+      },
+      {
+       "title": "الترانزستور",
+       "page": null
+      },
+      {
+       "title": "البوابات المنطقية",
+       "page": null
       }
      ]
     }
