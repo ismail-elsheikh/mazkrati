@@ -1,0 +1,998 @@
+'use strict';
+
+/* =============================================================
+   مذاكرتي — متابعة مذاكرة لطالب ثانوية عامة.
+   كل البيانات في localStorage على الجهاز. مفيش حسابات، مفيش سيرفر،
+   مفيش أي طلب شبكة غير تحميل ملفات التطبيق نفسه.
+   ============================================================= */
+
+const LS_KEY = 'mazkrati.v1';
+const LS_BAK = 'mazkrati.v1.bak';
+const DEFAULTS = { examDate: '', dailyGoal: 4, neglectDays: 7, hideExtra: false };
+
+const ICONS = {
+  gear: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  back: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  check: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>'
+};
+
+/* ---------------- التخزين ---------------- */
+
+function safeGet(k){
+  try { return localStorage.getItem(k); } catch (e) { return null; }
+}
+function safeSet(k, v){
+  localStorage.setItem(k, v); // ممكن يرمي لو التخزين مليان أو ممنوع
+}
+
+let state = loadState();
+let CURRICULUM = null;
+let SUBJECTS = [];
+let LESSONS = new Map();
+let sheetSubject = null;
+let lastLog = null;
+let toastTimer = null;
+
+function blankState(){
+  return { v: 1, settings: Object.assign({}, DEFAULTS), lessons: {}, sessions: [] };
+}
+
+function normalize(raw){
+  const out = blankState();
+  if (!raw || typeof raw !== 'object') return out;
+
+  const s = raw.state && typeof raw.state === 'object' ? raw.state : raw;
+
+  if (s.settings && typeof s.settings === 'object') {
+    if (typeof s.settings.examDate === 'string') out.settings.examDate = s.settings.examDate;
+    const g = Number(s.settings.dailyGoal);
+    if (g > 0) out.settings.dailyGoal = clamp(Math.round(g), 1, 50);
+    const n = Number(s.settings.neglectDays);
+    if (n > 0) out.settings.neglectDays = clamp(Math.round(n), 2, 60);
+    if (typeof s.settings.hideExtra === 'boolean') out.settings.hideExtra = s.settings.hideExtra;
+  }
+
+  if (s.lessons && typeof s.lessons === 'object') {
+    for (const key of Object.keys(s.lessons)) {
+      const v = s.lessons[key];
+      if (!v || typeof v !== 'object') continue;
+      const st = v.state === 'review' ? 'review' : v.state === 'done' ? 'done' : null;
+      if (!st) continue;
+      out.lessons[key] = { state: st, last: typeof v.last === 'string' ? v.last : '' };
+    }
+  }
+
+  if (Array.isArray(s.sessions)) {
+    out.sessions = s.sessions
+      .filter(x => x && typeof x.d === 'string' && typeof x.k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.d))
+      .map(x => ({
+        d: x.d,
+        ts: Number(x.ts) || 0,
+        k: x.k,
+        s: String(x.s || ''),
+        st: x.st === 'review' ? 'review' : 'done'
+      }));
+  }
+  return out;
+}
+
+function loadState(){
+  const raw = safeGet(LS_KEY);
+  if (!raw) return blankState();
+  try {
+    return normalize(JSON.parse(raw));
+  } catch (err) {
+    // ما نضيّعش تاريخه: نحفظ النسخة الخربانة ونبدأ نضيف
+    try { safeSet(LS_KEY + '.corrupt.' + Date.now(), raw); } catch (e) {}
+    console.warn('state unreadable', err);
+    return blankState();
+  }
+}
+
+function save(){
+  try {
+    safeSet(LS_KEY, JSON.stringify(state));
+    return true;
+  } catch (err) {
+    toast('مش قادر أحفظ. يمكن مساحة التخزين مليانة.');
+    return false;
+  }
+}
+
+/* ---------------- تواريخ ---------------- */
+
+const pad2 = n => String(n).padStart(2, '0');
+
+function dayKey(d){
+  const x = d || new Date();
+  return x.getFullYear() + '-' + pad2(x.getMonth() + 1) + '-' + pad2(x.getDate());
+}
+function parseDay(key){
+  const p = String(key).split('-').map(Number);
+  return new Date(p[0], (p[1] || 1) - 1, p[2] || 1);
+}
+function addDays(d, n){
+  const x = new Date(d.getTime());
+  x.setDate(x.getDate() + n);
+  return x;
+}
+function daysBetween(fromKey, toKey){
+  return Math.round((parseDay(toKey) - parseDay(fromKey)) / 86400000);
+}
+function todayKey(){ return dayKey(new Date()); }
+
+function fmtDate(key){
+  try {
+    return new Intl.DateTimeFormat('ar-EG', {
+      weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn'
+    }).format(parseDay(key));
+  } catch (e) {
+    return key;
+  }
+}
+
+function shortAgo(days){
+  if (days <= 0) return 'النهارده';
+  if (days === 1) return 'امبارح';
+  if (days === 2) return 'من يومين';
+  if (days <= 10) return 'من ' + days + ' أيام';
+  return 'من ' + days + ' يوم';
+}
+
+function ageLabel(days){
+  if (days === null) return 'لسه ما بدأتش';
+  return 'آخر مذاكرة ' + shortAgo(days);
+}
+
+function lastStudiedLine(){
+  if (!state.sessions.length) return '';
+  const s = state.sessions[state.sessions.length - 1];
+  const info = LESSONS.get(s.k);
+  const days = Math.max(0, daysBetween(s.d, todayKey()));
+  const what = info ? info.subjectName + ' · ' + info.name : '';
+  return '<p class="hint">آخر مذاكرة: ' + esc(shortAgo(days)) + (what ? ' · ' + esc(what) : '') + '</p>';
+}
+
+function clamp(n, lo, hi){ return Math.min(hi, Math.max(lo, n)); }
+
+function sameText(a, b){
+  const norm = t => String(t).replace(/\s+/g, ' ').trim().toLowerCase();
+  const x = norm(a), y = norm(b);
+  return x === y || x.indexOf(y) === 0 || y.indexOf(x) === 0;
+}
+
+// أرقام الصفحات اللي جوّا العناوين المطبوعة (زي «(ص 1 - 23)» أو «(p. 06-19)»)
+// بتتشال من العرض بس. ملف المنهج نفسه ما بيتغيرش.
+function cleanTitle(text){
+  return String(text).replace(/\s*\(\s*(?:ص|p\.?)\s*\d+\s*[-–—]\s*\d+\s*\)\s*$/i, '').trim();
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ---------------- المنهج ---------------- */
+
+async function loadCurriculum(){
+  try {
+    const res = await fetch('./data/curriculum.json', { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    CURRICULUM = await res.json();
+  } catch (err) {
+    CURRICULUM = null;
+    console.warn('curriculum not loaded', err);
+  }
+  buildIndex();
+}
+
+function buildIndex(){
+  SUBJECTS = [];
+  LESSONS = new Map();
+  const subs = CURRICULUM && Array.isArray(CURRICULUM.subjects) ? CURRICULUM.subjects : [];
+
+  subs.forEach((s, si) => {
+    if (!s || typeof s !== 'object') return;
+    const sid = String(s.id || 's' + si);
+    const subject = {
+      id: sid,
+      name: String(s.name_ar || s.name || 'مادة ' + (si + 1)),
+      bookTitle: String(s.book_title_ar || ''),
+      marks: Number(s.marks) || null,
+      inTotal: s.in_total !== false,     // المواد اللي مش في المجموع بتتقرا من الملف
+      units: []
+    };
+    const units = Array.isArray(s.units) ? s.units : [];
+
+    units.forEach((u, ui) => {
+      if (!u || typeof u !== 'object') return;
+      const uid = String(u.id || 'u' + ui);
+      const unit = { id: uid, name: cleanTitle(u.title || u.name || 'وحدة ' + (ui + 1)), lessons: [] };
+      const lessons = Array.isArray(u.lessons) ? u.lessons : [];
+
+      lessons.forEach((l, li) => {
+        if (!l || typeof l !== 'object') return;
+        const lid = String(l.id || 'l' + li);
+        const key = sid + '/' + uid + '/' + lid;
+        const name = cleanTitle(l.title || l.name || 'درس ' + (li + 1));
+        // رقم الصفحة موجود في ملف المنهج ومخزّن هنا، بس مش بيتعرض في الواجهة.
+        const page = (l.page || l.page === 0) ? String(l.page) : '';
+        unit.lessons.push({ key: key, name: name, page: page });
+        LESSONS.set(key, {
+          key: key, name: name, page: page,
+          subjectId: sid, subjectName: subject.name,
+          unitName: unit.name, inTotal: subject.inTotal
+        });
+      });
+      subject.units.push(unit);
+    });
+    SUBJECTS.push(subject);
+  });
+}
+
+function visibleSubjects(){
+  return state.settings.hideExtra ? SUBJECTS.filter(s => s.inTotal) : SUBJECTS.slice();
+}
+
+function visibleKeys(){
+  const set = new Set();
+  for (const s of visibleSubjects()) {
+    for (const u of s.units) for (const l of u.lessons) set.add(l.key);
+  }
+  return set;
+}
+
+function totalLessons(){
+  let n = 0;
+  for (const s of visibleSubjects()) for (const u of s.units) n += u.lessons.length;
+  return n;
+}
+
+/* ---------------- حساب الأرقام ---------------- */
+
+function studiedDaysSet(){
+  const set = new Set();
+  for (const s of state.sessions) set.add(s.d);
+  return set;
+}
+
+function streak(t){
+  const set = studiedDaysSet();
+  let cur = t;
+  if (!set.has(cur)) {
+    const y = dayKey(addDays(parseDay(t), -1));
+    if (!set.has(y)) return 0;
+    cur = y;
+  }
+  let n = 0;
+  while (set.has(cur)) {
+    n++;
+    cur = dayKey(addDays(parseDay(cur), -1));
+  }
+  return n;
+}
+
+function longestStreak(){
+  const days = Array.from(studiedDaysSet()).sort();
+  let best = 0, run = 0, prev = null;
+  for (const d of days) {
+    run = (prev && daysBetween(prev, d) === 1) ? run + 1 : 1;
+    if (run > best) best = run;
+    prev = d;
+  }
+  return best;
+}
+
+function countToday(t){
+  const set = new Set();
+  for (const s of state.sessions) if (s.d === t) set.add(s.k);
+  return set.size;
+}
+
+function weekStart(t){
+  const d = parseDay(t);
+  const dow = d.getDay();          // 0 = الأحد ... 6 = السبت
+  const back = (dow + 1) % 7;      // الأسبوع يبدأ السبت
+  return dayKey(addDays(d, -back));
+}
+
+function weekStats(t){
+  const start = weekStart(t);
+  const set = new Set();
+  for (const s of state.sessions) if (s.d >= start && s.d <= t) set.add(s.d);
+  return { days: set.size, of: daysBetween(start, t) + 1, start: start };
+}
+
+function subjectStats(sub, t){
+  let total = 0, done = 0, review = 0, last = '';
+  for (const u of sub.units) {
+    for (const l of u.lessons) {
+      total++;
+      const st = state.lessons[l.key];
+      if (!st) continue;
+      if (st.state === 'done') done++;
+      else if (st.state === 'review') review++;
+      if (st.last && st.last > last) last = st.last;
+    }
+  }
+  return {
+    total: total, done: done, review: review,
+    last: last || null,
+    daysSince: last ? Math.max(0, daysBetween(last, t)) : null
+  };
+}
+
+function neglectLevel(days){
+  if (days === null) return '';
+  const th = state.settings.neglectDays;
+  if (days >= th) return 'urgent';
+  if (days >= Math.max(2, Math.ceil(th / 2))) return 'warn';
+  return '';
+}
+
+function reviewList(){
+  const t = todayKey();
+  const vis = visibleKeys();
+  const out = [];
+  for (const info of LESSONS.values()) {
+    if (!vis.has(info.key)) continue;
+    const st = state.lessons[info.key];
+    if (st && st.state === 'review') {
+      out.push(Object.assign({}, info, { days: st.last ? Math.max(0, daysBetween(st.last, t)) : null }));
+    }
+  }
+  out.sort((a, b) => (b.days === null ? -1 : b.days) - (a.days === null ? -1 : a.days));
+  return out;
+}
+
+function countByState(name){
+  const vis = visibleKeys();
+  let n = 0;
+  for (const k of vis) {
+    const st = state.lessons[k];
+    if (st && st.state === name) n++;
+  }
+  return n;
+}
+
+/* ---------------- الواجهات ---------------- */
+
+function header(title, backHref){
+  return '<header class="topbar">' +
+    (backHref
+      ? '<button class="icon-btn" data-action="go" data-href="' + backHref + '" aria-label="رجوع">' + ICONS.back + '</button>'
+      : '<span class="icon-btn ghost"></span>') +
+    '<h1 class="page-title">' + esc(title) + '</h1>' +
+    '<span class="icon-btn ghost"></span>' +
+  '</header>';
+}
+
+function countdownCard(t){
+  const exam = state.settings.examDate;
+  if (!exam) {
+    return '<button class="card countdown countdown-empty" data-action="go" data-href="#/settings">' +
+      '<div class="cd-kicker">الامتحان</div>' +
+      '<div class="cd-set">حدّد تاريخ الامتحان من الإعدادات</div>' +
+    '</button>';
+  }
+  const diff = daysBetween(t, exam);
+  const date = fmtDate(exam);
+
+  if (diff > 0) {
+    return '<div class="card countdown">' +
+      '<div class="cd-kicker">فاضل</div>' +
+      '<div class="cd-num">' + diff + '</div>' +
+      '<div class="cd-label">' + (diff === 1 ? 'يوم على الامتحان' : 'يوم على الامتحان') + '</div>' +
+      '<div class="cd-date">' + esc(date) + '</div>' +
+    '</div>';
+  }
+  if (diff === 0) {
+    return '<div class="card countdown">' +
+      '<div class="cd-kicker">الامتحان</div>' +
+      '<div class="cd-num sm">النهارده</div>' +
+      '<div class="cd-date">' + esc(date) + '</div>' +
+    '</div>';
+  }
+  return '<div class="card countdown">' +
+    '<div class="cd-kicker">الامتحان</div>' +
+    '<div class="cd-num sm">عدّى</div>' +
+    '<div class="cd-label">من ' + Math.abs(diff) + ' يوم</div>' +
+    '<div class="cd-date">' + esc(date) + '</div>' +
+  '</div>';
+}
+
+function viewHome(){
+  const t = todayKey();
+  const s = streak(t);
+  const goal = state.settings.dailyGoal;
+  const done = countToday(t);
+  const waiting = reviewList().length;
+  const pct = Math.min(100, Math.round(done / goal * 100));
+  const started = state.sessions.length > 0;
+
+  return '' +
+  '<header class="topbar">' +
+    '<h1 class="brand">مذاكرتي</h1>' +
+    '<button class="icon-btn" data-action="go" data-href="#/settings" aria-label="الإعدادات">' + ICONS.gear + '</button>' +
+  '</header>' +
+
+  '<div class="home-body">' +
+    countdownCard(t) +
+
+    '<div class="grid2">' +
+      '<div class="card stat">' +
+        '<div class="stat-num">' + s + '</div>' +
+        '<div class="stat-lbl">' + (s === 0 ? 'لسه ما بدأتش' : s === 1 ? 'يوم مذاكرة' : 'أيام مذاكرة ورا بعض') + '</div>' +
+      '</div>' +
+      '<div class="card stat">' +
+        '<div class="stat-num">' + done + '<span class="of">/' + goal + '</span></div>' +
+        '<div class="stat-lbl">دروس النهارده</div>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      '</div>' +
+    '</div>' +
+
+    lastStudiedLine() +
+
+    (waiting > 0
+      ? '<button class="row-link" data-action="go" data-href="#/review">' +
+          '<span>' + waiting + ' درس محتاج مراجعة</span><span class="chev" aria-hidden="true">‹</span>' +
+        '</button>'
+      : '') +
+
+    (CURRICULUM === null
+      ? '<p class="hint">ملف المنهج مش موجود. لازم ملف <b>data/curriculum.json</b> يتحط جنب التطبيق.</p>'
+      : '') +
+
+    (!started && totalLessons() > 0
+      ? '<p class="hint">أول درس النهارده بيفتح السلسلة. دوس «سجّل مذاكرة» واختار المادة والدرس.</p>'
+      : '') +
+  '</div>' +
+
+  '<button class="cta dock" data-action="open-sheet">' +
+    '<span class="cta-plus" aria-hidden="true">+</span><span>سجّل مذاكرة</span>' +
+  '</button>';
+}
+
+function emptyCurriculumCard(){
+  return '<div class="card empty">' +
+    '<div class="empty-t">الدروس لسه مش متحمّلة</div>' +
+    '<p>المنهج بيوصل في ملف لوحده، وأول ما ينزل هتلاقي الدروس هنا على طول. لحد ساعتها مفيش دروس تتسجل.</p>' +
+  '</div>';
+}
+
+function subjectCard(sub, t){
+  const st = subjectStats(sub, t);
+  const pct = st.total ? Math.round(st.done / st.total * 100) : 0;
+  const level = neglectLevel(st.daysSince);
+  return '<button class="card subj ' + level + '" data-action="go" data-href="#/subject/' + encodeURIComponent(sub.id) + '">' +
+    '<div class="subj-top">' +
+      '<span class="subj-name">' + esc(sub.name) + '</span>' +
+      '<span class="subj-count">' + st.done + '/' + st.total + '</span>' +
+    '</div>' +
+    '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="subj-foot">' +
+      '<span class="age ' + level + '">' + ageLabel(st.daysSince) + '</span>' +
+      (st.review ? '<span class="pill">' + st.review + ' مراجعة</span>' : '') +
+      (!sub.inTotal ? '<span class="pill extra">مش في المجموع</span>' : '') +
+    '</div>' +
+  '</button>';
+}
+
+function viewSubjects(){
+  if (!SUBJECTS.length) return header('المواد') + emptyCurriculumCard();
+  if (totalLessons() === 0) return header('المواد') + emptyCurriculumCard();
+
+  const t = todayKey();
+  const vis = visibleSubjects();
+  const added = vis.filter(s => s.inTotal);
+  const extra = vis.filter(s => !s.inTotal);
+
+  let html = '<div class="stack" style="margin-top:4px">' + added.map(s => subjectCard(s, t)).join('') + '</div>';
+
+  if (extra.length) {
+    html += '<div class="section-head">مواد مش داخلة المجموع</div>' +
+      '<div class="stack">' + extra.map(s => subjectCard(s, t)).join('') + '</div>';
+  }
+
+  return header('المواد') + html;
+}
+
+function lessonRow(l){
+  const st = state.lessons[l.key];
+  const s = st ? st.state : '';
+  return '<div class="lesson ' + s + '">' +
+    '<button class="lesson-main" data-action="toggle-lesson" data-key="' + esc(l.key) + '" aria-pressed="' + (s === 'done') + '">' +
+      '<span class="tick" aria-hidden="true">' + (s === 'done' ? '✓' : '') + '</span>' +
+      '<span class="lesson-name">' + esc(l.name) + '</span>' +
+    '</button>' +
+    '<button class="lesson-rev" data-action="review-lesson" data-key="' + esc(l.key) + '" aria-pressed="' + (s === 'review') + '">مراجعة</button>' +
+  '</div>';
+}
+
+function viewSubject(id){
+  const sub = SUBJECTS.find(s => s.id === id);
+  if (!sub) {
+    return header('مش موجود', '#/subjects') + '<p class="hint">المادة دي مش في المنهج.</p>';
+  }
+  const t = todayKey();
+  const st = subjectStats(sub, t);
+  const level = neglectLevel(st.daysSince);
+
+  const withLessons = sub.units.filter(u => u.lessons.length);
+  const showUnitHead = withLessons.length > 1;
+
+  const units = withLessons.map(u => {
+    let doneInUnit = 0;
+    for (const l of u.lessons) if (state.lessons[l.key] && state.lessons[l.key].state === 'done') doneInUnit++;
+    // وحدة فيها صف واحد واسمه هو اسم الوحدة (زي «Review 1») بيتشال عنوانها،
+    // عشان الاسم ما يتكررش مرتين ورا بعض.
+    const headRepeatsRow = u.lessons.length === 1 && sameText(u.name, u.lessons[0].name);
+    return '<div class="unit">' +
+      (showUnitHead && !headRepeatsRow
+        ? '<div class="unit-head"><span>' + esc(u.name) + '</span><span class="unit-count">' + doneInUnit + '/' + u.lessons.length + '</span></div>'
+        : '') +
+      '<div class="stack tight">' + u.lessons.map(lessonRow).join('') + '</div>' +
+    '</div>';
+  }).join('');
+
+  return header(sub.name, '#/subjects') +
+    '<div class="card subj-summary">' +
+      '<span><b>' + st.done + '/' + st.total + '</b> تمام</span>' +
+      '<span><b>' + st.review + '</b> محتاج مراجعة</span>' +
+      '<span class="age ' + level + '">' + ageLabel(st.daysSince) + '</span>' +
+    '</div>' +
+    (st.total
+      ? '<p class="hint">دوس على الدرس عشان يتحول «تمام»، ودوس تاني عشان ترجعه. الزرار الصغير «مراجعة» لو محتاج ترجعله.</p>'
+      : emptyCurriculumCard()) +
+    units;
+}
+
+function viewReview(){
+  const items = reviewList();
+  if (!items.length) {
+    return header('المراجعة') +
+      '<div class="card empty"><div class="empty-t">مفيش حاجة محتاجة مراجعة</div>' +
+      '<p>أي درس تحطه «مراجعة» هيظهر هنا، ولما تخلصه دوس «خلصت».</p></div>';
+  }
+
+  const groups = new Map();
+  for (const it of items) {
+    if (!groups.has(it.subjectName)) groups.set(it.subjectName, []);
+    groups.get(it.subjectName).push(it);
+  }
+
+  let html = '';
+  for (const entry of groups) {
+    const name = entry[0], list = entry[1];
+    html += '<div class="unit">' +
+      '<div class="unit-head"><span>' + esc(name) + '</span><span class="unit-count">' + list.length + '</span></div>' +
+      '<div class="stack tight">' +
+        list.map(it =>
+          '<div class="rev">' +
+            '<div class="rev-info">' +
+              '<div class="rev-name">' + esc(it.name) + '</div>' +
+              '<div class="rev-sub">' + esc(it.unitName) + ' · ' + (it.days === null ? 'محتاج مراجعة' : shortAgo(it.days)) + '</div>' +
+            '</div>' +
+            '<button class="rev-done" data-action="clear-review" data-key="' + esc(it.key) + '">خلصت</button>' +
+          '</div>'
+        ).join('') +
+      '</div>' +
+    '</div>';
+  }
+
+  return header('المراجعة') +
+    '<p class="hint">' + items.length + ' درس مستني مراجعة، الأقدم الأول.</p>' + html;
+}
+
+function viewStats(){
+  const t = todayKey();
+  const s = streak(t);
+  const best = longestStreak();
+  const week = weekStats(t);
+  const total = totalLessons();
+  const done = countByState('done');
+  const review = countByState('review');
+  const allDays = studiedDaysSet().size;
+
+  const rows = [
+    ['السلسلة الحالية', s + (s === 1 ? ' يوم' : ' أيام'), ''],
+    ['أطول سلسلة', best + (best === 1 ? ' يوم' : ' أيام'), ''],
+    ['أيام مذاكرة الأسبوع ده', week.days + ' من ' + week.of, ''],
+    ['إجمالي أيام المذاكرة', allDays + (allDays === 1 ? ' يوم' : ' أيام'), ''],
+    ['دروس خلصتها', done + ' من ' + total, ''],
+    ['مستنية مراجعة', review + (review === 1 ? ' درس' : ' درس'), '']
+  ];
+
+  const perSubject = visibleSubjects().map(sub => {
+    const st = subjectStats(sub, t);
+    const pct = st.total ? Math.round(st.done / st.total * 100) : 0;
+    return '<div class="unit" style="margin-top:14px">' +
+      '<div class="unit-head"><span>' + esc(sub.name) + '</span><span class="unit-count">' + st.done + '/' + st.total + '</span></div>' +
+      '<div class="bar" style="margin-top:2px"><i style="width:' + pct + '%"></i></div>' +
+    '</div>';
+  }).join('');
+
+  return header('الإحصاء') +
+    '<div class="card" style="margin-top:4px"><div class="stat-list">' +
+      rows.map(r =>
+        '<div class="stat-row"><span>' + esc(r[0]) + '</span><b>' + esc(r[1]) + '</b></div>'
+      ).join('') +
+    '</div></div>' +
+    '<p class="hint">الأسبوع بيبدأ السبت.</p>' +
+    (total ? '<div class="card" style="margin-top:10px;padding:4px 16px 18px"><div class="form-t">نسبة كل مادة</div>' + perSubject + '</div>' : emptyCurriculumCard());
+}
+
+function viewSettings(){
+  const st = state.settings;
+  const half = Math.max(2, Math.ceil(st.neglectDays / 2));
+  const lessonCount = Object.keys(state.lessons).length;
+
+  return header('الإعدادات', '#/home') +
+  '<div class="card form" style="margin-top:4px">' +
+    '<label class="field"><span>تاريخ الامتحان</span>' +
+      '<input type="date" data-setting="examDate" value="' + esc(st.examDate) + '">' +
+    '</label>' +
+    '<p class="hint small">' + (st.examDate ? esc(fmtDate(st.examDate)) : 'لسه محددتش تاريخ الامتحان.') + '</p>' +
+    '<label class="field"><span>هدفك اليومي (دروس)</span>' +
+      '<input type="number" inputmode="numeric" min="1" max="50" data-setting="dailyGoal" value="' + st.dailyGoal + '">' +
+    '</label>' +
+    '<label class="field"><span>بعد كام يوم المادة تبقى حمراء</span>' +
+      '<input type="number" inputmode="numeric" min="2" max="60" data-setting="neglectDays" value="' + st.neglectDays + '">' +
+    '</label>' +
+    '<label class="field"><span>خبّي المواد اللي مش في المجموع</span>' +
+      '<input type="checkbox" data-setting="hideExtra"' + (st.hideExtra ? ' checked' : '') + '>' +
+    '</label>' +
+    '<p class="hint small">المادة تبقى برتقالي بعد ' + half + ' يوم من غير مذاكرة، وأحمر بعد ' + st.neglectDays + ' يوم.</p>' +
+  '</div>' +
+
+  '<div class="card form" style="margin-top:10px">' +
+    '<div class="form-t">النسخة الاحتياطية</div>' +
+    '<p class="hint small">صدّر نسخة كل فترة واحفظها بره الموبايل. لو الموبايل اتغير أو البيانات اتمسحت، الاستيراد بيرجّع كل حاجة.</p>' +
+    '<button class="btn" data-action="export">تصدير نسخة (JSON)</button>' +
+    '<label class="btn ghost">استيراد نسخة' +
+      '<input type="file" accept="application/json,.json" id="import-file" hidden>' +
+    '</label>' +
+    '<p class="hint small">التسجيلات: ' + state.sessions.length + ' · الدروس: ' + lessonCount + '</p>' +
+  '</div>' +
+
+  '<p class="privacy">بياناتك كلها على الموبايل ده بس. التطبيق مش بيكلم أي سيرفر ولا بيبعت أي حاجة، ومحدش تاني بيشوفها.</p>';
+}
+
+/* ---------------- الشيت ---------------- */
+
+function subjectsWithLessons(){
+  return visibleSubjects().filter(s => s.units.some(u => u.lessons.length > 0));
+}
+
+function defaultSheetSubject(){
+  const withLessons = subjectsWithLessons();
+  if (!withLessons.length) return null;
+  const last = state.sessions.length ? state.sessions[state.sessions.length - 1].s : '';
+  const found = withLessons.find(s => s.id === last);
+  return found ? found.id : withLessons[0].id;
+}
+
+function openSheet(){
+  hideToast(true);
+  sheetSubject = defaultSheetSubject();
+  renderSheet();
+  const el = document.getElementById('sheet');
+  el.hidden = false;
+  el.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeSheet(){
+  const el = document.getElementById('sheet');
+  el.hidden = true;
+  el.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+function renderSheet(){
+  const chipsEl = document.getElementById('sheet-chips');
+  const listEl = document.getElementById('sheet-lessons');
+  const withLessons = subjectsWithLessons();
+
+  if (!withLessons.length) {
+    chipsEl.innerHTML = '';
+    listEl.innerHTML = '<div class="empty"><div class="empty-t">مفيش دروس متحملة</div>' +
+      '<p>أول ما ملف المنهج ينزل، الدروس هتظهر هنا وتسجلها بتدوسة واحدة.</p></div>';
+    return;
+  }
+
+  if (!withLessons.some(s => s.id === sheetSubject)) sheetSubject = withLessons[0].id;
+
+  chipsEl.innerHTML = withLessons.map(s =>
+    '<button class="chip" data-action="sheet-subject" data-id="' + esc(s.id) + '" aria-pressed="' + (s.id === sheetSubject) + '">' + esc(s.name) + '</button>'
+  ).join('');
+
+  const sub = withLessons.find(s => s.id === sheetSubject);
+  listEl.innerHTML = sub.units.filter(u => u.lessons.length).map(u =>
+    '<div class="unit" style="margin-top:10px">' +
+      '<div class="unit-head"><span>' + esc(u.name) + '</span><span class="unit-count">' + u.lessons.length + '</span></div>' +
+      '<div class="stack tight">' + u.lessons.map(lessonRow).join('') + '</div>' +
+    '</div>'
+  ).join('');
+
+  const active = chipsEl.querySelector('[aria-pressed="true"]');
+  if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+
+/* ---------------- تسجيل ---------------- */
+
+function logLesson(key, st){
+  const info = LESSONS.get(key);
+  if (!info) return;
+  const d = todayKey();
+  const prev = state.lessons[key] ? Object.assign({}, state.lessons[key]) : null;
+
+  state.lessons[key] = { state: st, last: d };
+  state.sessions.push({ d: d, ts: Date.now(), k: key, s: info.subjectId, st: st });
+
+  if (!save()) return;
+  lastLog = { key: key, prev: prev };
+
+  closeSheet();
+  render();
+  toast((st === 'done' ? 'تمام · ' : 'مراجعة · ') + info.subjectName + ' · ' + info.name,
+    { label: 'تراجع', fn: undoLog });
+}
+
+function undoLog(){
+  if (!lastLog) return;
+  const key = lastLog.key;
+  if (lastLog.prev) state.lessons[key] = lastLog.prev;
+  else delete state.lessons[key];
+
+  for (let i = state.sessions.length - 1; i >= 0; i--) {
+    if (state.sessions[i].k === key && state.sessions[i].d === todayKey()) {
+      state.sessions.splice(i, 1);
+      break;
+    }
+  }
+  lastLog = null;
+  save();
+  render();
+}
+
+function setLessonState(key, st){
+  if (!LESSONS.has(key)) return;
+  const d = todayKey();
+  state.lessons[key] = { state: st, last: d };
+  state.sessions.push({ d: d, ts: Date.now(), k: key, s: LESSONS.get(key).subjectId, st: st });
+  lastLog = null;
+  save();
+  render();
+}
+
+function clearLesson(key){
+  if (!state.lessons[key]) return;
+  delete state.lessons[key];
+  save();
+  render();
+}
+
+/* ---------------- توست ---------------- */
+
+function toast(msg, action){
+  const el = document.getElementById('toast');
+  el.innerHTML = '<span class="toast-msg">' + esc(msg) + '</span>' +
+    (action ? '<button class="toast-btn" type="button">' + esc(action.label) + '</button>' : '');
+  el.hidden = false;
+  requestAnimationFrame(() => el.classList.add('show'));
+
+  if (action) {
+    el.querySelector('.toast-btn').addEventListener('click', () => {
+      hideToast();
+      action.fn();
+    });
+  }
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, action ? 6000 : 2600);
+}
+
+function hideToast(instant){
+  const el = document.getElementById('toast');
+  el.classList.remove('show');
+  clearTimeout(toastTimer);
+  if (instant) { el.hidden = true; return; }
+  toastTimer = setTimeout(() => { el.hidden = true; }, 200);
+}
+
+/* ---------------- نسخ احتياطي ---------------- */
+
+function exportBackup(){
+  const payload = {
+    app: 'mazkrati',
+    v: 1,
+    exportedAt: new Date().toISOString(),
+    settings: state.settings,
+    lessons: state.lessons,
+    sessions: state.sessions
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'mazkrati-backup-' + todayKey() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  toast('اتنزلت نسخة احتياطية');
+}
+
+function importBackup(file){
+  const reader = new FileReader();
+  reader.onload = function(){
+    let parsed;
+    try {
+      parsed = JSON.parse(String(reader.result));
+    } catch (e) {
+      toast('الملف ده مش JSON سليم');
+      return;
+    }
+    const src = parsed && parsed.state && typeof parsed.state === 'object' ? parsed.state : parsed;
+    if (!src || typeof src !== 'object' || (!src.lessons && !src.sessions)) {
+      toast('الملف ده مش نسخة احتياطية من مذاكرتي');
+      return;
+    }
+    const next = normalize(src);
+    const ok = window.confirm('هيتم استبدال كل البيانات اللي على الموبايل بالنسخة دي. نكمل؟');
+    if (!ok) return;
+
+    try { safeSet(LS_BAK, JSON.stringify(state)); } catch (e) {}
+    state = next;
+    if (!save()) return;
+    closeSheet();
+    location.hash = '#/home';
+    render();
+    toast('اتعمل استيراد النسخة');
+  };
+  reader.onerror = function(){ toast('مش قادر أقرا الملف'); };
+  reader.readAsText(file);
+}
+
+/* ---------------- الراوتر ---------------- */
+
+function currentRoute(){
+  return location.hash || '#/home';
+}
+
+function render(){
+  const hash = currentRoute();
+  const screen = document.getElementById('screen');
+  let html;
+
+  if (hash.indexOf('#/subject/') === 0) {
+    html = viewSubject(decodeURIComponent(hash.slice('#/subject/'.length)));
+  } else if (hash === '#/subjects') {
+    html = viewSubjects();
+  } else if (hash === '#/review') {
+    html = viewReview();
+  } else if (hash === '#/stats') {
+    html = viewStats();
+  } else if (hash === '#/settings') {
+    html = viewSettings();
+  } else {
+    html = viewHome();
+  }
+
+  screen.innerHTML = html;
+  screen.classList.toggle('home', !(hash.indexOf('#/subject/') === 0 || hash === '#/subjects' || hash === '#/review' || hash === '#/stats' || hash === '#/settings'));
+  updateTabs(hash);
+  document.title = 'مذاكرتي';
+}
+
+function updateTabs(hash){
+  let tab = 'home';
+  if (hash === '#/subjects' || hash.indexOf('#/subject/') === 0) tab = 'subjects';
+  else if (hash === '#/review') tab = 'review';
+  else if (hash === '#/stats') tab = 'stats';
+
+  document.querySelectorAll('.tab').forEach(function(b){
+    if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
+}
+
+/* ---------------- الأحداث ---------------- */
+
+document.addEventListener('click', function(e){
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const action = el.dataset.action;
+
+  if (action === 'go') {
+    const href = el.dataset.href;
+    if (href) location.hash = href;
+    return;
+  }
+
+  if (action === 'open-sheet') { openSheet(); return; }
+  if (action === 'close-sheet') { closeSheet(); return; }
+
+  if (action === 'sheet-subject') {
+    sheetSubject = el.dataset.id;
+    renderSheet();
+    return;
+  }
+
+  if (action === 'toggle-lesson') {
+    const key = el.dataset.key;
+    const st = state.lessons[key];
+    if (st && st.state === 'done') { clearLesson(key); toast('اتشال من «تمام»'); }
+    else logLesson(key, 'done');
+    return;
+  }
+
+  if (action === 'review-lesson') {
+    const key = el.dataset.key;
+    const st = state.lessons[key];
+    if (st && st.state === 'review') { setLessonState(key, 'done'); toast('تمام · اتراجع'); }
+    else logLesson(key, 'review');
+    return;
+  }
+
+  if (action === 'clear-review') {
+    const key = el.dataset.key;
+    setLessonState(key, 'done');
+    toast('خلصت المراجعة');
+    return;
+  }
+
+  if (action === 'export') { exportBackup(); return; }
+});
+
+document.addEventListener('change', function(e){
+  const input = e.target.closest('[data-setting]');
+  if (input) {
+    const key = input.dataset.setting;
+    if (key === 'examDate') {
+      state.settings.examDate = input.value || '';
+    } else if (key === 'dailyGoal') {
+      state.settings.dailyGoal = clamp(parseInt(input.value, 10) || DEFAULTS.dailyGoal, 1, 50);
+      input.value = state.settings.dailyGoal;
+    } else if (key === 'neglectDays') {
+      state.settings.neglectDays = clamp(parseInt(input.value, 10) || DEFAULTS.neglectDays, 2, 60);
+      input.value = state.settings.neglectDays;
+    } else if (key === 'hideExtra') {
+      state.settings.hideExtra = !!input.checked;
+    }
+    save();
+    render();
+    return;
+  }
+
+  if (e.target && e.target.id === 'import-file') {
+    const file = e.target.files && e.target.files[0];
+    if (file) importBackup(file);
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  if (e.key === 'Escape' && !document.getElementById('sheet').hidden) closeSheet();
+});
+
+window.addEventListener('hashchange', function(){
+  render();
+  window.scrollTo(0, 0);
+});
+
+/* ---------------- التشغيل ---------------- */
+
+async function init(){
+  render();
+  await loadCurriculum();
+  render();
+
+  if ('serviceWorker' in navigator) {
+    try { await navigator.serviceWorker.register('./sw.js'); }
+    catch (err) { console.warn('service worker', err); }
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init);
+} else {
+  init();
+}
