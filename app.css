@@ -109,6 +109,59 @@ h1,h2,h3,p{margin:0}
 .stat-num .of{font-size:16px;font-weight:600;color:var(--muted)}
 .stat-lbl{font-size:13px;color:var(--muted);margin-top:2px}
 
+/* ---------- الشعلة ---------- */
+.streak{padding:14px 16px 12px}
+.streak-row{display:flex;align-items:center;gap:14px}
+.streak-text{flex:1;min-width:0}
+.flame-box{display:flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 auto;width:52px}
+.flame-box svg{width:26px;height:26px;display:block}
+.flame-box.l1 svg{width:28px;height:28px}
+.flame-box.l2 svg{width:31px;height:31px}
+.flame-box.l3 svg{width:34px;height:34px}
+.flame-box.l4 svg{width:37px;height:37px}
+.flame-box.l5 svg{width:40px;height:40px}
+.flame-box .fo{fill:#d8dcd9;transition:fill .3s}
+.flame-box .fi{fill:#eef0ee;transition:fill .3s}
+.flame-box.lit .fo{fill:#e8873a}
+.flame-box.lit.l1 .fo{fill:#e8a33d}
+.flame-box.lit.l2 .fo{fill:#e8873a}
+.flame-box.lit.l3 .fo{fill:#e2681f}
+.flame-box.lit.l4 .fo{fill:#d1521b}
+.flame-box.lit.l5 .fo{fill:#c2410c}
+.flame-box.lit .fi{fill:#ffd9a0}
+.flame-box.lit.l4 .fi,.flame-box.lit.l5 .fi{fill:#ffe9c2}
+.flame-box.lit svg{filter:drop-shadow(0 2px 6px rgba(226,104,31,.28))}
+.flame-cap{font-size:10px;color:var(--muted);font-weight:600;white-space:nowrap}
+.flame-box.pop svg{animation:flamePop .7s ease-out}
+@keyframes flamePop{
+  0%{transform:scale(.82) translateY(3px);opacity:.6}
+  45%{transform:scale(1.12) translateY(-2px);opacity:1}
+  75%{transform:scale(.97)}
+  100%{transform:scale(1)}
+}
+.motiv{
+  margin-top:10px;padding-top:10px;border-top:1px solid var(--line);
+  font-size:13.5px;color:var(--muted);line-height:1.65;
+}
+.goal-card{margin-top:10px}
+.done-line{color:var(--accent);font-weight:600}
+
+/* ---------- ميلستون ---------- */
+.overlay{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(8,15,13,.5)}
+.overlay[hidden]{display:none}
+.overlay-card{
+  width:100%;max-width:320px;background:var(--card);border-radius:22px;
+  padding:22px 20px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.28);
+  animation:overlayIn .26s ease-out;
+}
+.overlay-flame svg{width:56px;height:56px;margin:0 auto 6px;display:block}
+.overlay-flame .fo{fill:#e2681f}
+.overlay-flame .fi{fill:#ffd9a0}
+.overlay-num{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.overlay-line{font-size:14.5px;color:var(--muted);margin-top:6px;line-height:1.7}
+.overlay-card .btn{margin-top:16px}
+@keyframes overlayIn{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+
 .bar{height:6px;border-radius:99px;background:var(--accent-soft);overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .25s ease}
 
