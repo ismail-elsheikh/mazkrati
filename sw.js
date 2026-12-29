@@ -5,6 +5,12 @@
 
 const CACHE = 'mazkrati-v4';
 
+   كل الملفات بتتخزن على الجهاز، فالتطبيق بيفتح من غير نت.
+   لو غيّرت أي ملف من ملفات التطبيق (خصوصًا data/curriculum.json)
+   غيّر الرقم في CACHE تحت، عشان النسخة القديمة تتمسح. */
+
+const CACHE = 'mazkrati-v4';
+
 const ASSETS = [
   './',
   './index.html',
