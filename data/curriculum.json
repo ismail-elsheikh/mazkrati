@@ -1,0 +1,1788 @@
+{
+ "title": "فهرس منهج الصف الثالث الثانوي - شعبة علمي علوم - لغة أجنبية ثانية: الفرنسية",
+ "school_year": "2026/2027",
+ "grade": "الصف الثالث الثانوي",
+ "branch": "شعبة علمي علوم (نظام الثانوية العامة)",
+ "system": "الثانوية العامة (النظام التقليدي بالشعب) - وليس نظام البكالوريا المصرية",
+ "second_foreign_language": "الفرنسية",
+ "country": "مصر",
+ "built_at": "2026-12-29",
+ "primary_source": "المكتبة الإلكترونية لوزارة التربية والتعليم والتعليم الفني - قسم الكتب الدراسية - الثانوي العام - الصف الثالث الثانوي (2026/2027)",
+ "primary_source_url": "https://studentbooks.moe.gov.eg/Books/Books-sec/",
+ "book_data_file": "https://studentbooks.moe.gov.eg/Books/Books-sec/books.json",
+ "term_note": "المكتبة نشرت كتب الفصل الدراسي الأول فقط حتى تاريخ إعداد الفهرس (96 كتابًا لكل الصفوف الثانوية، كلها للفصل الأول). كتب الفصل الدراسي الثاني لم تُنشر بعد على المنصة. كتاب اللغة الإنجليزية وحده يحتوي الترمين معًا.",
+ "subject_count": 10,
+ "lesson_row_count": 329,
+ "subjects": [
+  {
+   "id": "arabic",
+   "name_ar": "اللغة العربية",
+   "book_title_ar": "اللغة العربية",
+   "book_url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry3/Term1/StudentBook/Arabic_language_Sec3.pdf",
+   "pdf_pages": 232,
+   "in_total": true,
+   "marks": 80,
+   "index_location": "فهرس محتويات الكتاب، ص 4-5 من ملف الـPDF",
+   "units": [
+    {
+     "title": "القراءة العربية",
+     "lessons": [
+      {
+       "title": "الموضوع الأول : إرادة التغيير",
+       "page": 2
+      },
+      {
+       "title": "الموضوع الثاني : أبو الريحان البيروني",
+       "page": 9
+      },
+      {
+       "title": "الموضوع الثالث : القدس مدينة عربية إسلامية",
+       "page": 14
+      },
+      {
+       "title": "الموضوع الرابع : العلم في الإسلام",
+       "page": 19
+      },
+      {
+       "title": "الموضوع الخامس : قيم إنسانية",
+       "page": 23
+      }
+     ]
+    },
+    {
+     "title": "الأدب والنصوص - أولًا : الشعر ومدارسه",
+     "lessons": [
+      {
+       "title": "(1) مدرسة الإحياء والبعث وجيل التطوير",
+       "page": 29
+      },
+      {
+       "title": "* أحمد شوقي وجيل التطوير",
+       "page": 30
+      },
+      {
+       "title": "* غربة وحنين - لأحمد شوقي",
+       "page": 34
+      },
+      {
+       "title": "(2) المدارس الرومانتيكية في الشعر العربي",
+       "page": 43
+      },
+      {
+       "title": "(أ) الاتجاه الوجداني",
+       "page": 43
+      },
+      {
+       "title": "* المساء - خليل مطران",
+       "page": 46
+      },
+      {
+       "title": "(ب) مدرسة الديوان",
+       "page": 53
+      },
+      {
+       "title": "* في رثاء مي للعقاد",
+       "page": 57
+      },
+      {
+       "title": "(ج) مدرسة أبولو",
+       "page": 64
+      },
+      {
+       "title": "* أهواك يا وطني - محمود حسن إسماعيل",
+       "page": 70
+      },
+      {
+       "title": "(د) مدرسة المهاجر",
+       "page": 78
+      },
+      {
+       "title": "* من أنت يا نفسي - ميخائيل نعيمة",
+       "page": 85
+      },
+      {
+       "title": "(3) الواقعية والشعر الجديد",
+       "page": 93
+      },
+      {
+       "title": "المدرسة الجديدة",
+       "page": 93
+      },
+      {
+       "title": "* النسور - لمحمد إبراهيم أبو سنة",
+       "page": 100
+      }
+     ]
+    },
+    {
+     "title": "الأدب والنصوص - ثانيًا : النثر وفنونه",
+     "lessons": [
+      {
+       "title": "(1) المقال",
+       "page": 111
+      },
+      {
+       "title": "* مقال : التكافل الاجتماعي في الإسلام - أحمد حسن الزيات",
+       "page": 112
+      },
+      {
+       "title": "(2) الرواية",
+       "page": 120
+      },
+      {
+       "title": "(3) القصة القصيرة",
+       "page": 121
+      },
+      {
+       "title": "* قصة : الكنيسة نورت - إبراهيم أصلان",
+       "page": 124
+      },
+      {
+       "title": "(4) المسرحية",
+       "page": 130
+      }
+     ]
+    },
+    {
+     "title": "البلاغة : مفاهيم نقدية",
+     "lessons": [
+      {
+       "title": "* التجربة الشعرية",
+       "page": 138
+      },
+      {
+       "title": "* الوحدة الفنية",
+       "page": 141
+      }
+     ]
+    },
+    {
+     "title": "التدريبات اللغوية",
+     "lessons": [
+      {
+       "title": "الوحدة الأولى : النطق والإملاء",
+       "page": 145
+      },
+      {
+       "title": "الوحدة الثانية : الأبنية",
+       "page": 152
+      },
+      {
+       "title": "الوحدة الثالثة : النواسخ",
+       "page": 164
+      },
+      {
+       "title": "الوحدة الرابعة : في إعراب الاسم",
+       "page": 172
+      },
+      {
+       "title": "الوحدة الخامسة : في إعراب الفعل",
+       "page": 182
+      },
+      {
+       "title": "الوحدة السادسة : الأدوات",
+       "page": 190
+      },
+      {
+       "title": "الوحدة السابعة : الممنوع من الصرف",
+       "page": 198
+      },
+      {
+       "title": "تدريبات عامة",
+       "page": 202
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "arabic_story",
+   "name_ar": "اللغة العربية - القصة",
+   "book_title_ar": "الأيام - طه حسين (كتاب القصة)",
+   "book_url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry3/Term1/StudentBook/Arabic_language_Story_Sec3.pdf",
+   "pdf_pages": 140,
+   "in_total": true,
+   "marks": null,
+   "note": "كتاب القصة جزء من مادة اللغة العربية المضافة للمجموع",
+   "index_location": "محتوى السيرة، ص 6-7 من ملف الـPDF",
+   "units": [
+    {
+     "title": "مداخل ضرورية",
+     "lessons": [
+      {
+       "title": "أ . فن السيرة الذاتية",
+       "page": 1
+      },
+      {
+       "title": "ب . طه حسين : خصائص أسلوبية",
+       "page": 3
+      },
+      {
+       "title": "ج . الأسس التربوية لتدريس \"الأيام\"",
+       "page": 5
+      },
+      {
+       "title": "كلمة المؤلف",
+       "page": 11
+      }
+     ]
+    },
+    {
+     "title": "الجزء الأول (ص 14 - 55)",
+     "lessons": [
+      {
+       "title": "1. خيالات الطفولة",
+       "page": 15
+      },
+      {
+       "title": "2. ذاكرة صبي",
+       "page": 19
+      },
+      {
+       "title": "3. أسرتي",
+       "page": 22
+      },
+      {
+       "title": "4. مرارة الفشل",
+       "page": 23
+      },
+      {
+       "title": "5. الشيخ الصغير",
+       "page": 25
+      },
+      {
+       "title": "6. سعادة لا تدوم",
+       "page": 27
+      },
+      {
+       "title": "7. الاستعداد للأزهر",
+       "page": 30
+      },
+      {
+       "title": "8. العلم بين مكانتين",
+       "page": 33
+      },
+      {
+       "title": "9. سهام القدر",
+       "page": 37
+      },
+      {
+       "title": "10. بشرى صادقة",
+       "page": 48
+      },
+      {
+       "title": "11. بين أب وابنته",
+       "page": 51
+      }
+     ]
+    },
+    {
+     "title": "الجزء الثاني (ص 56 - 129)",
+     "lessons": [
+      {
+       "title": "1. من البيت إلى الأزهر",
+       "page": 57
+      },
+      {
+       "title": "2. حب الصبي للأزهر",
+       "page": 62
+      },
+      {
+       "title": "3. وحدة الصبي في غرفته",
+       "page": 70
+      },
+      {
+       "title": "4. الحاج على وشباب الأزهر",
+       "page": 77
+      },
+      {
+       "title": "5. الإمام محمد عبده والأزهر",
+       "page": 87
+      },
+      {
+       "title": "6. انتساب الصبي للأزهر",
+       "page": 93
+      },
+      {
+       "title": "7. قسوة الوحدة",
+       "page": 98
+      },
+      {
+       "title": "8. فرحة الصبي",
+       "page": 100
+      },
+      {
+       "title": "9. تغير حياة الصبي",
+       "page": 102
+      },
+      {
+       "title": "10. تمرد الصبي",
+       "page": 109
+      },
+      {
+       "title": "11. إقبال الصبي على الأدب",
+       "page": 116
+      }
+     ]
+    },
+    {
+     "title": "أسئلة عامة",
+     "lessons": [
+      {
+       "title": "أسئلة عامة",
+       "page": 131
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "arabic_grammar",
+   "name_ar": "اللغة العربية - القواعد الأساسية للنحو والصرف",
+   "book_title_ar": "القواعد الأساسية للنحو والصرف",
+   "book_url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry3/Term1/StudentBook/Arabic_language_NAHO_Sec3.pdf",
+   "pdf_pages": 184,
+   "in_total": true,
+   "marks": null,
+   "note": "كتاب النحو والصرف جزء من مادة اللغة العربية المضافة للمجموع",
+   "index_location": "المحتويات، ص 181-184 من ملف الـPDF (الفهرس في آخر الكتاب)",
+   "units": [
+    {
+     "title": "الوحدة الأولى : ( الكلمة وأقسامها )",
+     "lessons": [
+      {
+       "title": "أولًا : الكلام المفيد وأجزاؤه وأقسام الكلمة",
+       "page": 1
+      },
+      {
+       "title": "ثانيًا : علامات الاسم",
+       "page": 2
+      },
+      {
+       "title": "ثالثًا : علامات الفعل",
+       "page": 2
+      },
+      {
+       "title": "رابعًا : علامات الحرف",
+       "page": 3
+      }
+     ]
+    },
+    {
+     "title": "الوحدة الثانية : ( الاسم وأقسامه )",
+     "lessons": [
+      {
+       "title": "أولًا : الاسم مذكر أو مؤنث",
+       "page": 5
+      },
+      {
+       "title": "ثانيًا : الاسم : مفرد - مثنى - جمع",
+       "page": 7
+      },
+      {
+       "title": "ثالثًا : الاسم : نكرة - معرفة",
+       "page": 10
+      },
+      {
+       "title": "رابعًا : الاسم : مقصور - منقوص - ممدود",
+       "page": 22
+      }
+     ]
+    },
+    {
+     "title": "الوحدة الثالثة : ( الفعل وأقسامه )",
+     "lessons": [
+      {
+       "title": "أولًا : أقسام الفعل من حيث الزمن : الماضي - المضارع - الأمر",
+       "page": 25
+      },
+      {
+       "title": "ثانيًا : أقسام الفعل من حيث بنيته : معتل - صحيح",
+       "page": 26
+      },
+      {
+       "title": "ثالثًا : أقسام الفعل من حيث تصرفه : جامد - متصرف",
+       "page": 26
+      },
+      {
+       "title": "رابعًا : أقسام الفعل من حيث معموله",
+       "page": 27
+      },
+      {
+       "title": "خامسًا : أقسام الفعل من حيث تركيبه",
+       "page": 29
+      },
+      {
+       "title": "اسم الفعل",
+       "page": 31
+      }
+     ]
+    },
+    {
+     "title": "الوحدة الرابعة : ( المعرب والمبنى من الأسماء والأفعال )",
+     "lessons": [
+      {
+       "title": "أولًا : المعرب والمبنى من الأسماء",
+       "page": 33
+      },
+      {
+       "title": "الأسماء الخمسة وإعرابها",
+       "page": 45
+      },
+      {
+       "title": "الممنوع من الصرف",
+       "page": 46
+      },
+      {
+       "title": "ثانيًا : المعرب والمبنى من الأفعال",
+       "page": 50
+      },
+      {
+       "title": "جزم الفعل المضارع في جواب الطلب",
+       "page": 53
+      },
+      {
+       "title": "ثالثًا : المبنى من الأفعال وأحوال بنائها",
+       "page": 54
+      },
+      {
+       "title": "رابعًا : الأفعال الخمسة وإعرابها",
+       "page": 56
+      }
+     ]
+    },
+    {
+     "title": "الوحدة الخامسة : ( مرفوعات الأسماء )",
+     "lessons": [
+      {
+       "title": "أولًا : المبتدأ والخبر",
+       "page": 57
+      },
+      {
+       "title": "ثانيًا : كان وأخواتها",
+       "page": 64
+      },
+      {
+       "title": "ثالثًا : أفعال المقاربة والرجاء والشروع",
+       "page": 66
+      },
+      {
+       "title": "رابعًا : إن وأخواتها",
+       "page": 70
+      },
+      {
+       "title": "خامسًا : لا النافية للجنس",
+       "page": 73
+      },
+      {
+       "title": "سادسًا : الفاعل",
+       "page": 77
+      },
+      {
+       "title": "سابعًا : نائب الفاعل",
+       "page": 78
+      }
+     ]
+    },
+    {
+     "title": "الوحدة السادسة : ( منصوبات الأسماء )",
+     "lessons": [
+      {
+       "title": "أولًا : المفعول به",
+       "page": 81
+      },
+      {
+       "title": "ثانيًا : المفعول المطلق",
+       "page": 83
+      },
+      {
+       "title": "ثالثًا : المفعول لأجله",
+       "page": 84
+      },
+      {
+       "title": "رابعًا : المفعول معه",
+       "page": 84
+      },
+      {
+       "title": "خامسًا : ظرفا الزمان والمكان",
+       "page": 84
+      },
+      {
+       "title": "سادسًا : الحال وأنواعها",
+       "page": 88
+      },
+      {
+       "title": "سابعًا : الاستثناء : وأنواعه",
+       "page": 90
+      },
+      {
+       "title": "ثامنًا : المنادى",
+       "page": 93
+      },
+      {
+       "title": "تاسعًا : التمييز",
+       "page": 96
+      }
+     ]
+    },
+    {
+     "title": "الوحدة السابعة : ( مجرورات الأسماء )",
+     "lessons": [
+      {
+       "title": "أولًا : المجرور بحرف الجر",
+       "page": 103
+      },
+      {
+       "title": "ثانيًا : المجرور بالإضافة",
+       "page": 107
+      }
+     ]
+    },
+    {
+     "title": "الوحدة الثامنة : ( التوابع )",
+     "lessons": [
+      {
+       "title": "أولًا : النعت",
+       "page": 109
+      },
+      {
+       "title": "ثانيًا : العطف",
+       "page": 112
+      },
+      {
+       "title": "ثالثًا : التوكيد",
+       "page": 115
+      },
+      {
+       "title": "رابعًا : البدل",
+       "page": 118
+      }
+     ]
+    },
+    {
+     "title": "الوحدة التاسعة : ( الأساليب )",
+     "lessons": [
+      {
+       "title": "أولًا : أسلوب الشرط",
+       "page": 119
+      },
+      {
+       "title": "ثانيًا : أسلوب القسم",
+       "page": 123
+      },
+      {
+       "title": "ثالثًا : أسلوب المدح والذم",
+       "page": 125
+      },
+      {
+       "title": "رابعًا : أسلوب التعجب",
+       "page": 126
+      },
+      {
+       "title": "خامسًا : أسلوب الإغراء والتحذير",
+       "page": 128
+      },
+      {
+       "title": "سادسًا : أسلوب الاختصاص",
+       "page": 131
+      },
+      {
+       "title": "سابعًا : أسلوب الاستفهام",
+       "page": 133
+      }
+     ]
+    },
+    {
+     "title": "الوحدة العاشرة : ( الجمل التي لها محل من الإعراب والجمل التي ليس لها محل من الإعراب )",
+     "lessons": [
+      {
+       "title": "أولًا : الجمل التي لها محل من الإعراب",
+       "page": 135
+      },
+      {
+       "title": "ثانيًا : الجمل التي لا محل لها من الإعراب",
+       "page": 140
+      }
+     ]
+    },
+    {
+     "title": "الوحدة الحادية عشرة : ( الميزان الصرفي والمشتقات )",
+     "lessons": [
+      {
+       "title": "أولًا : الميزان الصرفي",
+       "page": 145
+      },
+      {
+       "title": "ثانيًا : الكشف في المعاجم",
+       "page": 147
+      },
+      {
+       "title": "ثالثًا : إسناد الأفعال إلى الضمائر",
+       "page": 149
+      },
+      {
+       "title": "رابعًا : المصدر وصوغه",
+       "page": 155
+      },
+      {
+       "title": "خامسًا : المشتقات وعملها إذا كان لها عمل :",
+       "page": 161
+      },
+      {
+       "title": "أولًا : اسم الفاعل",
+       "page": 161
+      },
+      {
+       "title": "ثانيًا : صيغ المبالغة",
+       "page": 162
+      },
+      {
+       "title": "ثالثًا : اسم المفعول",
+       "page": 163
+      },
+      {
+       "title": "رابعًا : الصفة المشبهة",
+       "page": 165
+      },
+      {
+       "title": "خامسًا : اسم التفضيل",
+       "page": 166
+      },
+      {
+       "title": "سادسًا : اسما الزمان والمكان",
+       "page": 168
+      },
+      {
+       "title": "سابعًا : اسم الآلة",
+       "page": 170
+      }
+     ]
+    },
+    {
+     "title": "الوحدة الثانية عشرة : ( همزتا الوصل والقطع )",
+     "lessons": [
+      {
+       "title": "همزتا الوصل والقطع",
+       "page": 171
+      },
+      {
+       "title": "علامات الترقيم",
+       "page": 173
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "english",
+   "name_ar": "اللغة الإنجليزية - لغة أجنبية أولى",
+   "book_title_ar": "English (كتاب الطالب)",
+   "book_url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry3/Term1/StudentBook/English_language_Sec3_tr1.pdf",
+   "pdf_pages": 286,
+   "in_total": true,
+   "marks": 60,
+   "index_location": "قائمة الطالب (وحدات الكتاب ودروسه وقصة الكتاب) — عنوان الوحدة ودروسها الخمسة بترتيبه",
+   "note": "المادة مضافة للمجموع بـ60 درجة. الوحدات والدروس منقولة حرفيًا وبترتيب الطالب وبدون أرقام صفحات. المراجعات الأربع كل واحدة صف واحد قابل للتأشير داخل وحدتها. قصة The Count of Monte Cristo اثنا عشر فصلًا في وحدة مستقلة، وهي القصة المبسطة المرفقة بكتاب الوزارة ولم تكن مذكورة في صفحة محتوياته.",
+   "units": [
+    {
+     "title": "Start Smart",
+     "lessons": [
+      {
+       "title": "مراجعة الأزمنة السابقة",
+       "page": null
+      },
+      {
+       "title": "مراجعة المقارنة والتفضيل",
+       "page": null
+      },
+      {
+       "title": "مراجعة أساسيات القواعد والمفردات",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Unit 1: Inside the World of Care",
+     "lessons": [
+      {
+       "title": "Lesson 1: My Day in the Hospital",
+       "page": null
+      },
+      {
+       "title": "Lesson 2: Emergency Call",
+       "page": null
+      },
+      {
+       "title": "Lesson 3: Tired Hands, Caring Hearts",
+       "page": null
+      },
+      {
+       "title": "Lesson 4: Beyond the White Coat",
+       "page": null
+      },
+      {
+       "title": "Lesson 5: My Blog Post",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Unit 2: The Power of Machines",
+     "lessons": [
+      {
+       "title": "Lesson 1: Machines in Egypt: Past and Present",
+       "page": null
+      },
+      {
+       "title": "Lesson 2: Technical Support Call",
+       "page": null
+      },
+      {
+       "title": "Lesson 3: The Role of Machines",
+       "page": null
+      },
+      {
+       "title": "Lesson 4: Our Machine-Driven World",
+       "page": null
+      },
+      {
+       "title": "Lesson 5: For or Against?",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Unit 3: Protect Nature, Protect Future",
+     "lessons": [
+      {
+       "title": "Lesson 1: Climate Justice and Global Activism",
+       "page": null
+      },
+      {
+       "title": "Lesson 2: An Interview with a Meteorologist",
+       "page": null
+      },
+      {
+       "title": "Lesson 3: Climate Change and Coastal Cities",
+       "page": null
+      },
+      {
+       "title": "Lesson 4: Global Climate",
+       "page": null
+      },
+      {
+       "title": "Lesson 5: How to Help Our Environment",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Review 1 (units 1-3)",
+     "lessons": [
+      {
+       "title": "Review 1 (units 1-3)",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Unit 4: Marine Life",
+     "lessons": [
+      {
+       "title": "Lesson 1: A Colorful Underwater City",
+       "page": null
+      },
+      {
+       "title": "Lesson 2: The Ocean's Gentle Giants",
+       "page": null
+      },
+      {
+       "title": "Lesson 3: The Underwater World",
+       "page": null
+      },
+      {
+       "title": "Lesson 4: Into the Depth of the Ocean",
+       "page": null
+      },
+      {
+       "title": "Lesson 5: Ocean Legends and Storytelling",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Unit 5: From Muscles to Mindset",
+     "lessons": [
+      {
+       "title": "Lesson 1: Discover Your Future!",
+       "page": null
+      },
+      {
+       "title": "Lesson 2: Skills for the Future",
+       "page": null
+      },
+      {
+       "title": "Lesson 3: The Rapid Change in Technology",
+       "page": null
+      },
+      {
+       "title": "Lesson 4: The Power of Human Connection",
+       "page": null
+      },
+      {
+       "title": "Lesson 5: Life in the Year 2050 – My AI Assistant",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Unit 6: Let's Hang Out!",
+     "lessons": [
+      {
+       "title": "Lesson 1: An Embarrassing Moment",
+       "page": null
+      },
+      {
+       "title": "Lesson 2: The Power of Socializing",
+       "page": null
+      },
+      {
+       "title": "Lesson 3: A Beautiful Day with Friends",
+       "page": null
+      },
+      {
+       "title": "Lesson 4: Why Hanging Out Matters",
+       "page": null
+      },
+      {
+       "title": "Lesson 5: Tell the World What You Saw!",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Review 2 (units 4-6)",
+     "lessons": [
+      {
+       "title": "Review 2 (units 4-6)",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Unit 7: At the Airport",
+     "lessons": [
+      {
+       "title": "Lesson 1: Airport Adventures",
+       "page": null
+      },
+      {
+       "title": "Lesson 2: Airport Announcements",
+       "page": null
+      },
+      {
+       "title": "Lesson 3: Paris or Berlin?",
+       "page": null
+      },
+      {
+       "title": "Lesson 4: A New Experience",
+       "page": null
+      },
+      {
+       "title": "Lesson 5: An Expository Essay",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Unit 8: A Journey Through Time",
+     "lessons": [
+      {
+       "title": "Lesson 1: The Crossroads of Civilizations",
+       "page": null
+      },
+      {
+       "title": "Lesson 2: I Am Hammurabi, King of Babylon",
+       "page": null
+      },
+      {
+       "title": "Lesson 3: A Tourist Diary",
+       "page": null
+      },
+      {
+       "title": "Lesson 4: Ancient China: The Middle Kingdom",
+       "page": null
+      },
+      {
+       "title": "Lesson 5: A Descriptive Essay",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Unit 9: The Universe's Mysteries",
+     "lessons": [
+      {
+       "title": "Lesson 1: A Journey to a Black Hole",
+       "page": null
+      },
+      {
+       "title": "Lesson 2: Misconception",
+       "page": null
+      },
+      {
+       "title": "Lesson 3: Universe's Mysteries",
+       "page": null
+      },
+      {
+       "title": "Lesson 4: The Mystery of Black Holes",
+       "page": null
+      },
+      {
+       "title": "Lesson 5: A Mystery Story",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Review 3 (units 7-9)",
+     "lessons": [
+      {
+       "title": "Review 3 (units 7-9)",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Unit 10: People's Hospitality and Kindness",
+     "lessons": [
+      {
+       "title": "Lesson 1: Expressions of Kindness Around the World",
+       "page": null
+      },
+      {
+       "title": "Lesson 2: Hospitality Stories",
+       "page": null
+      },
+      {
+       "title": "Lesson 3: A Kind Stranger",
+       "page": null
+      },
+      {
+       "title": "Lesson 4: Welcoming Strangers",
+       "page": null
+      },
+      {
+       "title": "Lesson 5: A Diary",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Unit 11: Literature",
+     "lessons": [
+      {
+       "title": "Lesson 1: The Many Kinds of Literature",
+       "page": null
+      },
+      {
+       "title": "Lesson 2: Voices in Literature",
+       "page": null
+      },
+      {
+       "title": "Lesson 3: Comparing Works",
+       "page": null
+      },
+      {
+       "title": "Lesson 4: The Joy of Poetry",
+       "page": null
+      },
+      {
+       "title": "Lesson 5: My First Poem",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Unit 12: University Life",
+     "lessons": [
+      {
+       "title": "Lesson 1: How Should Secondary Students Choose Their Universities?",
+       "page": null
+      },
+      {
+       "title": "Lesson 2: Apprenticeships",
+       "page": null
+      },
+      {
+       "title": "Lesson 3: University Life vs. School Life",
+       "page": null
+      },
+      {
+       "title": "Lesson 4: Real Paths, Real Passions",
+       "page": null
+      },
+      {
+       "title": "Lesson 5: Writing a Biography",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "Review 4 (units 10-12)",
+     "lessons": [
+      {
+       "title": "Review 4 (units 10-12)",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "The Count of Monte Cristo (novel)",
+     "lessons": [
+      {
+       "title": "Chapter 1: The Arrival at Marseilles",
+       "page": null
+      },
+      {
+       "title": "Chapter 2: A Treacherous Plot",
+       "page": null
+      },
+      {
+       "title": "Chapter 3: Betrayal and Arrest",
+       "page": null
+      },
+      {
+       "title": "Chapter 4: The Prison of Château d'If",
+       "page": null
+      },
+      {
+       "title": "Chapter 5: A Ray of Hope",
+       "page": null
+      },
+      {
+       "title": "Chapter 6: The Secret of the Treasure",
+       "page": null
+      },
+      {
+       "title": "Chapter 7: Escape to Freedom",
+       "page": null
+      },
+      {
+       "title": "Chapter 8: The Island of Monte Cristo",
+       "page": null
+      },
+      {
+       "title": "Chapter 9: A New Identity",
+       "page": null
+      },
+      {
+       "title": "Chapter 10: Justice and Revenge",
+       "page": null
+      },
+      {
+       "title": "Chapter 11: The Fall of the Guilty",
+       "page": null
+      },
+      {
+       "title": "Chapter 12: A New Dawn",
+       "page": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "french",
+   "name_ar": "اللغة الفرنسية - لغة أجنبية ثانية",
+   "book_title_ar": "Club@dos plus 3 - Méthode de français pour adolescents",
+   "book_url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry3/Term1/StudentBook/Une_deuxieme_langue_francaise_Sec3.pdf",
+   "pdf_pages": 127,
+   "in_total": false,
+   "marks": 40,
+   "index_location": "Tableau des contenus، ص 5-6 من ملف الـPDF؛ وعناوين الدروس (Leçons) من Sommaire الخاص بكراسة التدريبات ص 79",
+   "note": "المادة غير مضافة للمجموع (نجاح ورسوب فقط) في نظام 2026/2027. عناوين الوحدات من جدول محتويات الكتاب، وعناوين الدروس من فهرس كراسة التدريبات لأن جدول محتويات الكتاب يعرض أهداف التواصل لا عناوين الدروس.",
+   "units": [
+    {
+     "title": "Unité 1 - Le Club des sportifs (p. 06-19)",
+     "lessons": [
+      {
+       "title": "Leçon 1 - Dire quel sport on fait",
+       "page": 80
+      },
+      {
+       "title": "Leçon 2 - Exprimer la possession",
+       "page": 82
+      },
+      {
+       "title": "Leçon 3 - Proposer, accepter ou refuser des activités",
+       "page": 84
+      }
+     ]
+    },
+    {
+     "title": "Unité 2 - Le Club des gourmands (p. 20-35)",
+     "lessons": [
+      {
+       "title": "Leçon 1 - Parler des aliments et des boissons",
+       "page": 88
+      },
+      {
+       "title": "Leçon 2 - Parler de quelque chose sans dire son nom",
+       "page": 90
+      },
+      {
+       "title": "Leçon 3 - Exprimer des quantités",
+       "page": 92
+      }
+     ]
+    },
+    {
+     "title": "Unité 3 - Le Club des explorateurs (p. 38-51)",
+     "lessons": [
+      {
+       "title": "Leçon 1 - Dire ce qu'on sait faire",
+       "page": 96
+      },
+      {
+       "title": "Leçon 2 - Demander et donner une explication",
+       "page": 98
+      },
+      {
+       "title": "Leçon 3 - Raconter au passé",
+       "page": 100
+      }
+     ]
+    },
+    {
+     "title": "Unité 4 - Le Club des voyageurs (p. 52-67)",
+     "lessons": [
+      {
+       "title": "Leçon 1 - Parler des moyens de transport",
+       "page": 104
+      },
+      {
+       "title": "Leçon 2 - Dire où on est / où on va",
+       "page": 106
+      },
+      {
+       "title": "Leçon 3 - Exprimer la douleur physique, des sensations",
+       "page": 108
+      }
+     ]
+    },
+    {
+     "title": "ملاحق الكتاب (كما في جدول المحتويات)",
+     "lessons": [
+      {
+       "title": "Aide-Mémoire (p. 36-37)",
+       "page": 36
+      },
+      {
+       "title": "Aide-Mémoire (p. 68-69)",
+       "page": 68
+      },
+      {
+       "title": "Précis grammatical (p. 70-77)",
+       "page": 70
+      },
+      {
+       "title": "Cahier d'exercices (p. 79-110)",
+       "page": 79
+      },
+      {
+       "title": "En route du DELF (p. 112-115)",
+       "page": 112
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "physics",
+   "name_ar": "الفيزياء",
+   "book_title_ar": "الفيزياء - كتاب الطالب",
+   "book_url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry3/Term1/StudentBook/Physics_Arabic_Sec3.pdf",
+   "pdf_pages": 201,
+   "in_total": true,
+   "marks": 60,
+   "index_location": "المحتويات، ص 3 من ملف الـPDF",
+   "note": "عنوان الوحدة الأولى مطبوع في الكتاب \"الكهربية التيارية والكهرومغناطيسية\" ونُقل كما هو. الفهرس يعرض الوحدات والفصول فقط (لا دروس أصغر).",
+   "units": [
+    {
+     "title": "الوحدة الأولى : الكهربية التيارية والكهرومغناطيسية (ص 1 - 100)",
+     "lessons": [
+      {
+       "title": "الفصل الأول : التيار الكهربي وقانون أوم وقانونا كيرتشوف",
+       "page": 2
+      },
+      {
+       "title": "الفصل الثاني : التأثير المغناطيسي والتيار الكهربي",
+       "page": 25
+      },
+      {
+       "title": "الفصل الثالث : الحث الكهرومغناطيسي",
+       "page": 54
+      },
+      {
+       "title": "الفصل الرابع : دوائر التيار المتردد",
+       "page": 90
+      }
+     ]
+    },
+    {
+     "title": "الوحدة الثانية : مقدمة في الفيزياء الحديثة (ص 106 - 174)",
+     "lessons": [
+      {
+       "title": "الفصل الخامس : ازدواجية الموجة والجسيم",
+       "page": 107
+      },
+      {
+       "title": "الفصل السادس : الأطياف الذرية",
+       "page": 121
+      },
+      {
+       "title": "الفصل السابع : الليزر",
+       "page": 134
+      },
+      {
+       "title": "الفصل الثامن : الإلكترونيات الحديثة",
+       "page": 154
+      }
+     ]
+    },
+    {
+     "title": "أسئلة وتدريبات عامة للمراجعة (ص 175 - 181)",
+     "lessons": [
+      {
+       "title": "أسئلة وتدريبات عامة للمراجعة",
+       "page": 175
+      }
+     ]
+    },
+    {
+     "title": "ملاحق",
+     "lessons": [
+      {
+       "title": "ملحق 1 : الرموز والأبعاد ووحدات الكميات الفيزيائية",
+       "page": 183
+      },
+      {
+       "title": "ملحق 2 : الثوابت الفيزيائية الأساسية",
+       "page": 186
+      },
+      {
+       "title": "ملحق 3 : البادئات القياسية",
+       "page": 188
+      },
+      {
+       "title": "ملحق 4 : الحروف الأبجدية اليونانية",
+       "page": 189
+      },
+      {
+       "title": "ملحق 5 : بعض مواقع الفيزياء على شبكة الإنترنت",
+       "page": 190
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chemistry",
+   "name_ar": "الكيمياء",
+   "book_title_ar": "الكيمياء - كتاب الطالب",
+   "book_url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry3/Term1/StudentBook/Chemistry_Arabic_Sec3.pdf",
+   "pdf_pages": 188,
+   "in_total": true,
+   "marks": 60,
+   "index_location": "عناوين الأبواب من فهرس الكتاب الرسمي (محتوى الكتاب، ص 4)، والمواضيع الفرعية من قائمة الطالب",
+   "note": "المادة مضافة للمجموع بـ60 درجة. فهرس الكتاب الرسمي يعرض الأبواب فقط بنطاقات صفحاتها: العناصر الانتقالية ص1-23، التحليل الكيميائي ص24-43، الاتزان الكيميائي ص44-72، الكيمياء الكهربية ص73-102، الكيمياء العضوية ص103-187. المواضيع الفرعية داخل كل باب من قائمة الطالب نفسه وبترتيبه، وبدون أرقام صفحات لأنه يذاكر من مصادر خارجية.",
+   "units": [
+    {
+     "title": "الباب الأول: العناصر الانتقالية",
+     "lessons": [
+      {
+       "title": "السلسلة الانتقالية الأولى",
+       "page": null
+      },
+      {
+       "title": "التركيب الإلكتروني والخواص العامة",
+       "page": null
+      },
+      {
+       "title": "الحديد واستخلاصه وسبائكه",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "الباب الثاني: التحليل الكيميائي",
+     "lessons": [
+      {
+       "title": "التحليل الكيميائي الوصفي",
+       "page": null
+      },
+      {
+       "title": "الكشف عن الشقوق الحمضية والقاعدية",
+       "page": null
+      },
+      {
+       "title": "التحليل الكمي والحجمي والكتلي",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "الباب الثالث: الاتزان الكيميائي",
+     "lessons": [
+      {
+       "title": "سرعة التفاعل الكيميائي",
+       "page": null
+      },
+      {
+       "title": "الاتزان الكيميائي وقانون فعل الكتلة",
+       "page": null
+      },
+      {
+       "title": "قاعدة لوشاتيليه",
+       "page": null
+      },
+      {
+       "title": "الاتزان الأيوني والأس الهيدروجيني",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "الباب الرابع: الكيمياء الكهربية",
+     "lessons": [
+      {
+       "title": "الأكسدة والاختزال",
+       "page": null
+      },
+      {
+       "title": "الخلايا الجلفانية",
+       "page": null
+      },
+      {
+       "title": "التحليل الكهربي",
+       "page": null
+      },
+      {
+       "title": "قوانين فاراداي وتآكل المعادن",
+       "page": null
+      }
+     ]
+    },
+    {
+     "title": "الباب الخامس: الكيمياء العضوية",
+     "lessons": [
+      {
+       "title": "المركبات العضوية والهيدروكربونات",
+       "page": null
+      },
+      {
+       "title": "الألكانات والألكينات والألكاينات",
+       "page": null
+      },
+      {
+       "title": "المركبات الأروماتية",
+       "page": null
+      },
+      {
+       "title": "المشتقات الهيدروكربونية",
+       "page": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "biology_geology",
+   "name_ar": "الأحياء والجيولوجيا",
+   "book_title_ar": "الأحياء - كتاب الطالب (ويشمل الفصل السابع: الأحياء وعلوم الأرض)",
+   "book_url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry3/Term1/StudentBook/Biology_ARABIC_Sec3.pdf",
+   "pdf_pages": 167,
+   "in_total": true,
+   "marks": 60,
+   "index_location": "محتوى الكتاب، ص 4 من ملف الـPDF (فصول الأحياء) + قائمة مواضيع الجيولوجيا كما أرسلها الطالب",
+   "note": "المادة مضافة للمجموع بـ60 درجة. مواضيع الأحياء السبعة من فهرس الكتاب الرسمي. مواضيع الجيولوجيا الـ15 من قائمة الطالب نفسه؛ والوزارة لا تنشر كتاب جيولوجيا منفصلًا للصف الثالث الثانوي 2026/2027، فمحتوى الجيولوجيا هو الفصل السابع في كتاب الأحياء (الأحياء وعلوم الأرض، ص 143) وأهداف ذلك الفصل تطابق المواضيع الخمسة عشر. لا توجد أرقام صفحات لمواضيع الجيولوجيا.",
+   "units": [
+    {
+     "title": "الأحياء",
+     "lessons": [
+      {
+       "title": "الفصل الأول : الدعامة والحركة",
+       "page": 5
+      },
+      {
+       "title": "الفصل الثاني : التنسيق الهرموني",
+       "page": 23
+      },
+      {
+       "title": "الفصل الثالث : التكاثر",
+       "page": 39
+      },
+      {
+       "title": "الفصل الرابع : المناعة",
+       "page": 77
+      },
+      {
+       "title": "الفصل الخامس : الحمض النووي DNA",
+       "page": 103
+      },
+      {
+       "title": "الفصل السادس : الأحماض النووية وتخليق البروتين",
+       "page": 121
+      },
+      {
+       "title": "الفصل السابع : الأحياء وعلوم الأرض",
+       "page": 143
+      }
+     ]
+    },
+    {
+     "title": "الجيولوجيا",
+     "lessons": [
+      {
+       "title": "أهمية الجيولوجيا ومكونات كوكب الأرض.",
+       "page": null
+      },
+      {
+       "title": "التراكيب الجيولوجية والطيات.",
+       "page": null
+      },
+      {
+       "title": "الفوالق وأنواعها.",
+       "page": null
+      },
+      {
+       "title": "الفواصل وتراكيب عدم التوافق.",
+       "page": null
+      },
+      {
+       "title": "المعادن: تعريفها وتكوينها ومجموعاتها.",
+       "page": null
+      },
+      {
+       "title": "البلورات والأنظمة البلورية.",
+       "page": null
+      },
+      {
+       "title": "الخواص البصرية والتماسكية للمعادن.",
+       "page": null
+      },
+      {
+       "title": "الصخور النارية وتكوينها.",
+       "page": null
+      },
+      {
+       "title": "تقسيم الصخور النارية حسب التركيب المعدني.",
+       "page": null
+      },
+      {
+       "title": "مكان التبلور والنسيج في الصخور النارية.",
+       "page": null
+      },
+      {
+       "title": "أشكال الصخور النارية في الطبيعة.",
+       "page": null
+      },
+      {
+       "title": "الصخور الرسوبية وتقسيمها الفتاتي.",
+       "page": null
+      },
+      {
+       "title": "الصخور الرسوبية الكيميائية والعضوية.",
+       "page": null
+      },
+      {
+       "title": "الصخور المتحولة.",
+       "page": null
+      },
+      {
+       "title": "الشست والنيس ودورة الصخور.",
+       "page": null
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "religion_islamic",
+   "name_ar": "التربية الدينية الإسلامية",
+   "book_title_ar": "التربية الدينية الإسلامية - كتاب الطالب",
+   "book_url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry3/Term1/StudentBook/Islamic_religion_Sec3.pdf",
+   "pdf_pages": 144,
+   "in_total": false,
+   "marks": 40,
+   "index_location": "المحتويات، ص 5 من ملف الـPDF",
+   "note": "غير مضافة للمجموع (نجاح ورسوب فقط). درجة النجاح 28 من 40 (70%).",
+   "units": [
+    {
+     "title": "الوحدة الأولى : دروس وعبر",
+     "lessons": [
+      {
+       "title": "الدرس الأول : من وصايا لقمان الحكيم - سورة لقمان (تلاوة وحفظ وتفسير)",
+       "page": 2
+      },
+      {
+       "title": "الدرس الثاني : الدعوة إلى الله",
+       "page": 13
+      },
+      {
+       "title": "الدرس الثالث : دروس من غزوات الرسول ﷺ",
+       "page": 20
+      }
+     ]
+    },
+    {
+     "title": "الوحدة الثانية : الإسلام والتنوع",
+     "lessons": [
+      {
+       "title": "الدرس الأول : من السنن الكونية",
+       "page": 30
+      },
+      {
+       "title": "الدرس الثاني : فضل الصلاة",
+       "page": 39
+      },
+      {
+       "title": "الدرس الثالث : الملائكة وجوهر الإيمان",
+       "page": 47
+      }
+     ]
+    },
+    {
+     "title": "الوحدة الثالثة : التسامح في الإسلام",
+     "lessons": [
+      {
+       "title": "الدرس الأول : جزاء الابتلاء",
+       "page": 54
+      },
+      {
+       "title": "الدرس الثاني : الإسلام وقبول الآخر",
+       "page": 59
+      },
+      {
+       "title": "الدرس الثالث : الإمام البخاري",
+       "page": 65
+      }
+     ]
+    },
+    {
+     "title": "الوحدة الرابعة : منزلة العقل في الإسلام",
+     "lessons": [
+      {
+       "title": "الدرس الأول : الإسلام وعالم الغيب",
+       "page": 72
+      },
+      {
+       "title": "الدرس الثاني : أساليب الرسول ﷺ في الدعوة",
+       "page": 77
+      },
+      {
+       "title": "الدرس الثالث : الإسلام وتحرير العقل",
+       "page": 82
+      }
+     ]
+    },
+    {
+     "title": "الوحدة الخامسة : التكافل في الإسلام",
+     "lessons": [
+      {
+       "title": "الدرس الأول : الإسلام وفقه التكافل",
+       "page": 90
+      },
+      {
+       "title": "الدرس الثاني : التكافل في الميراث",
+       "page": 100
+      },
+      {
+       "title": "الدرس الثالث : سماحة الإسلام في احتساب الزكاة",
+       "page": 107
+      }
+     ]
+    },
+    {
+     "title": "الوحدة السادسة : الإسلام والعفة",
+     "lessons": [
+      {
+       "title": "الدرس الأول : سورة النور : آداب وأحكام (تلاوة وحفظ وتفسير)",
+       "page": 116
+      },
+      {
+       "title": "الدرس الثاني : من قصص الأنبياء في تحقيق العفة",
+       "page": 127
+      },
+      {
+       "title": "الدرس الثالث : صيانة الأعراض في الإسلام",
+       "page": 132
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "national_education",
+   "name_ar": "التربية الوطنية",
+   "book_title_ar": "التربية الوطنية - كتاب الطالب",
+   "book_url": "https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Secondry/Secondry3/Term1/StudentBook/National_Education_Sec3_tr1.pdf",
+   "pdf_pages": 84,
+   "in_total": false,
+   "marks": 25,
+   "index_location": "المحتويات، ص 5 من ملف الـPDF",
+   "note": "غير مضافة للمجموع (نجاح ورسوب فقط). الدرجة 25 والنجاح من 12.5.",
+   "units": [
+    {
+     "title": "الفصل الأول : القانون والدستور",
+     "lessons": [
+      {
+       "title": "أولًا : الأخلاق",
+       "page": 2
+      },
+      {
+       "title": "ثانيًا : القانون",
+       "page": 2
+      },
+      {
+       "title": "ثالثًا : العلاقة بين قواعد القانون ومبادئ الأخلاق وتعاليم الدين",
+       "page": 6
+      },
+      {
+       "title": "رابعًا : الدستور",
+       "page": 7
+      },
+      {
+       "title": "خامسًا : الدستور المصري ٢٠١٤م",
+       "page": 10
+      },
+      {
+       "title": "سادسًا : المحكمة الدستورية العليا",
+       "page": 12
+      },
+      {
+       "title": "سابعًا : أهمية الدستور والقانون",
+       "page": 14
+      }
+     ]
+    },
+    {
+     "title": "الفصل الثاني : الديمقراطية",
+     "lessons": [
+      {
+       "title": "أولًا : الديمقراطية وعلاقتها بالمفاهيم الأخرى",
+       "page": 16
+      },
+      {
+       "title": "ثانيًا : نشأة وتطور مفهوم الديمقراطية",
+       "page": 18
+      },
+      {
+       "title": "ثالثًا : خصائص الديمقراطية",
+       "page": 21
+      },
+      {
+       "title": "رابعًا : أهمية الديمقراطية",
+       "page": 21
+      },
+      {
+       "title": "خامسًا : مقومات الديمقراطية",
+       "page": 22
+      },
+      {
+       "title": "سادسًا : صور الديمقراطية",
+       "page": 23
+      },
+      {
+       "title": "سابعًا : تحديات تحقيق الديمقراطية",
+       "page": 25
+      }
+     ]
+    },
+    {
+     "title": "الفصل الثالث : الأحزاب السياسية",
+     "lessons": [
+      {
+       "title": "أولًا : مفهوم الحزب السياسي",
+       "page": 28
+      },
+      {
+       "title": "ثانيًا : شروط تأسيس الحزب السياسي",
+       "page": 28
+      },
+      {
+       "title": "ثالثًا : خصائص الأحزاب السياسية",
+       "page": 29
+      },
+      {
+       "title": "رابعًا : مبادئ الأحزاب السياسية في مصر",
+       "page": 30
+      },
+      {
+       "title": "خامسًا : أهداف الأحزاب السياسية",
+       "page": 31
+      },
+      {
+       "title": "سادسًا : وظائف الأحزاب السياسية",
+       "page": 32
+      },
+      {
+       "title": "سابعًا : الأحزاب السياسية في مصر (نشأتها وتطورها)",
+       "page": 35
+      }
+     ]
+    },
+    {
+     "title": "الفصل الرابع : المشاركة السياسية",
+     "lessons": [
+      {
+       "title": "أولًا : مفهوم المشاركة السياسية",
+       "page": 36
+      },
+      {
+       "title": "ثانيًا : خصائص المشاركة السياسية",
+       "page": 36
+      },
+      {
+       "title": "ثالثًا : صور المشاركة السياسية",
+       "page": 37
+      },
+      {
+       "title": "رابعًا : دوافع المشاركة السياسية",
+       "page": 38
+      },
+      {
+       "title": "خامسًا : متطلبات المشاركة السياسية",
+       "page": 38
+      },
+      {
+       "title": "سادسًا : آليات تفعيل المشاركة السياسية",
+       "page": 39
+      },
+      {
+       "title": "سابعًا : الدستور والمشاركة السياسية",
+       "page": 40
+      },
+      {
+       "title": "ثامنًا : واقع المشاركة السياسية في المجتمع المصري",
+       "page": 40
+      },
+      {
+       "title": "تاسعًا : العملية الانتخابية",
+       "page": 42
+      },
+      {
+       "title": "عاشرًا : أنظمة الانتخابات",
+       "page": 43
+      },
+      {
+       "title": "الحادي عشر : الثورات نموذج للمشاركة السياسية (دراسة تحليلية)",
+       "page": 45
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
