@@ -57,7 +57,7 @@ python3 -m http.server 8000
 
 ```
 {
-  settings: { examDate: "2027-06-10", dailyGoal: 4, neglectDays: 7, hideExtra: false },
+  settings: { examDate: "2027-06-26", dailyGoal: 2, neglectDays: 7, hideExtra: false },
   lessons:  { "chemistry/u0/l1": { state: "done" | "review", last: "2026-12-29" } },
   sessions: [ { d: "2026-12-29", ts: 1767..., k: "chemistry/u0/l1", s: "chemistry", st: "done" } ]
 }
@@ -79,7 +79,7 @@ python3 -m http.server 8000
 ## القيم الافتراضية
 
 - تاريخ الامتحان: 26 يونيو 2027 افتراضيًا، وممكن يتغير من الإعدادات لو الوزارة حرّكته.
-- الهدف اليومي: 4 دروس.
+- الهدف اليومي: درسين (بيتغير من الإعدادات).
 - عتبة الإهمال: 7 أيام. المادة تبقى برتقالي بعد نص المدة (4 أيام)، وأحمر بعد 7 أيام من غير مذاكرة.
 - إخفاء المواد اللي مش في المجموع: مقفول (بتظهر في قسم لوحدها).
 
