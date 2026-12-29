@@ -8,7 +8,7 @@
 
 const LS_KEY = 'mazkrati.v1';
 const LS_BAK = 'mazkrati.v1.bak';
-const DEFAULTS = { examDate: '', dailyGoal: 4, neglectDays: 7, hideExtra: false };
+const DEFAULTS = { examDate: '2027-06-26', dailyGoal: 4, neglectDays: 7, hideExtra: false };
 
 const ICONS = {
   gear: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
@@ -30,11 +30,12 @@ let CURRICULUM = null;
 let SUBJECTS = [];
 let LESSONS = new Map();
 let sheetSubject = null;
+let addFor = null;
 let lastLog = null;
 let toastTimer = null;
 
 function blankState(){
-  return { v: 1, settings: Object.assign({}, DEFAULTS), lessons: {}, sessions: [] };
+  return { v: 1, settings: Object.assign({}, DEFAULTS), lessons: {}, sessions: [], custom: {} };
 }
 
 function normalize(raw){
@@ -59,6 +60,21 @@ function normalize(raw){
       const st = v.state === 'review' ? 'review' : v.state === 'done' ? 'done' : null;
       if (!st) continue;
       out.lessons[key] = { state: st, last: typeof v.last === 'string' ? v.last : '' };
+    }
+  }
+
+  if (s.custom && typeof s.custom === 'object') {
+    for (const unitKey of Object.keys(s.custom)) {
+      const list = s.custom[unitKey];
+      if (!Array.isArray(list)) continue;
+      const clean = [];
+      for (const item of list) {
+        if (!item || typeof item !== 'object') continue;
+        const name = String(item.name || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+        if (!name) continue;
+        clean.push({ id: String(item.id || 'c' + clean.length), name: name, addedAt: Number(item.addedAt) || 0 });
+      }
+      if (clean.length) out.custom[unitKey] = clean;
     }
   }
 
@@ -205,7 +221,13 @@ function buildIndex(){
     units.forEach((u, ui) => {
       if (!u || typeof u !== 'object') return;
       const uid = String(u.id || 'u' + ui);
-      const unit = { id: uid, name: cleanTitle(u.title || u.name || 'وحدة ' + (ui + 1)), lessons: [] };
+      const unit = {
+        id: uid,
+        name: cleanTitle(u.title || u.name || 'وحدة ' + (ui + 1)),
+        group: u.group ? cleanTitle(u.group) : '',
+        desc: u.description ? String(u.description).trim() : '',
+        lessons: []
+      };
       const lessons = Array.isArray(u.lessons) ? u.lessons : [];
 
       lessons.forEach((l, li) => {
@@ -224,6 +246,25 @@ function buildIndex(){
       });
       subject.units.push(unit);
     });
+
+    // مادة من غير وحدات: بنعمل وحدة فاضية عشان الدروس اللي هو بيضيفها يبقى ليها مكان.
+    if (!subject.units.length) subject.units.push({ id: '_', name: '', lessons: [] });
+
+    for (const unit of subject.units) {
+      const unitKey = sid + '/' + unit.id;
+      const customs = (state.custom && state.custom[unitKey]) || [];
+      for (const c of customs) {
+        const key = unitKey + '/c' + c.id;
+        unit.lessons.push({ key: key, name: c.name, page: '', custom: true, customId: c.id });
+        LESSONS.set(key, {
+          key: key, name: c.name, page: '',
+          subjectId: sid, subjectName: subject.name,
+          unitName: unit.name, inTotal: subject.inTotal,
+          custom: true, customId: c.id, unitKey: unitKey
+        });
+      }
+    }
+
     SUBJECTS.push(subject);
   });
 }
@@ -495,16 +536,31 @@ function viewSubjects(){
   return header('المواد') + html;
 }
 
-function lessonRow(l){
+function lessonRow(l, inSheet){
   const st = state.lessons[l.key];
   const s = st ? st.state : '';
-  return '<div class="lesson ' + s + '">' +
+  return '<div class="lesson ' + s + (l.custom ? ' custom' : '') + '">' +
     '<button class="lesson-main" data-action="toggle-lesson" data-key="' + esc(l.key) + '" aria-pressed="' + (s === 'done') + '">' +
       '<span class="tick" aria-hidden="true">' + (s === 'done' ? '✓' : '') + '</span>' +
-      '<span class="lesson-name">' + esc(l.name) + '</span>' +
+      '<span class="lesson-name">' + esc(l.name) + (l.custom ? '<span class="own">من عندك</span>' : '') + '</span>' +
     '</button>' +
     '<button class="lesson-rev" data-action="review-lesson" data-key="' + esc(l.key) + '" aria-pressed="' + (s === 'review') + '">مراجعة</button>' +
+    (l.custom && !inSheet
+      ? '<button class="lesson-del" data-action="del-lesson" data-key="' + esc(l.key) + '" aria-label="حذف الدرس">✕</button>'
+      : '') +
   '</div>';
+}
+
+function addControl(sub, u){
+  const unitKey = sub.id + '/' + u.id;
+  if (addFor === unitKey) {
+    return '<form class="add-form" data-unit="' + esc(unitKey) + '">' +
+      '<input class="add-input" type="text" maxlength="80" placeholder="اسم الدرس" autocomplete="off" enterkeyhint="done">' +
+      '<button class="add-save" type="submit">ضيف</button>' +
+      '<button class="add-cancel" type="button" data-action="cancel-add">إلغاء</button>' +
+    '</form>';
+  }
+  return '<button class="add-btn" data-action="add-lesson" data-unit="' + esc(unitKey) + '">+ ضيف درس من عندك</button>';
 }
 
 function viewSubject(id){
@@ -527,9 +583,17 @@ function viewSubject(id){
     const headRepeatsRow = u.lessons.length === 1 && sameText(u.name, u.lessons[0].name);
     return '<div class="unit">' +
       (showUnitHead && !headRepeatsRow
-        ? '<div class="unit-head"><span>' + esc(u.name) + '</span><span class="unit-count">' + doneInUnit + '/' + u.lessons.length + '</span></div>'
+        ? '<div class="unit-head">' +
+            '<span class="unit-head-text">' +
+              '<span class="unit-name" dir="auto">' + esc(u.name) + '</span>' +
+              (u.group ? '<span class="unit-group" dir="auto">' + esc(u.group) + '</span>' : '') +
+              (u.desc ? '<span class="unit-desc" dir="auto">' + esc(u.desc) + '</span>' : '') +
+            '</span>' +
+            '<span class="unit-count">' + doneInUnit + '/' + u.lessons.length + '</span>' +
+          '</div>'
         : '') +
-      '<div class="stack tight">' + u.lessons.map(lessonRow).join('') + '</div>' +
+      '<div class="stack tight">' + u.lessons.map(l => lessonRow(l)).join('') + '</div>' +
+      addControl(sub, u) +
     '</div>';
   }).join('');
 
@@ -709,7 +773,7 @@ function renderSheet(){
   listEl.innerHTML = sub.units.filter(u => u.lessons.length).map(u =>
     '<div class="unit" style="margin-top:10px">' +
       '<div class="unit-head"><span>' + esc(u.name) + '</span><span class="unit-count">' + u.lessons.length + '</span></div>' +
-      '<div class="stack tight">' + u.lessons.map(lessonRow).join('') + '</div>' +
+      '<div class="stack tight">' + u.lessons.map(l => lessonRow(l, true)).join('') + '</div>' +
     '</div>'
   ).join('');
 
@@ -771,6 +835,60 @@ function clearLesson(key){
   render();
 }
 
+/* ---------------- دروس من عند الطالب ---------------- */
+
+function findUnit(unitKey){
+  const parts = String(unitKey).split('/');
+  const sub = SUBJECTS.find(s => s.id === parts[0]);
+  if (!sub) return null;
+  const unit = sub.units.find(u => u.id === parts[1]);
+  return unit ? { sub: sub, unit: unit } : null;
+}
+
+function addCustomLesson(unitKey, rawName){
+  const name = String(rawName || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const found = findUnit(unitKey);
+  if (!name || !found) { addFor = null; render(); return; }
+
+  // لو نفس الاسم موجود في نفس الوحدة، مش بنضيف نسخة تانية.
+  const dup = found.unit.lessons.some(l => sameText(l.name, name));
+  if (dup) {
+    addFor = null;
+    render();
+    toast('الدرس ده موجود خلاص');
+    return;
+  }
+
+  const id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  if (!state.custom[unitKey]) state.custom[unitKey] = [];
+  state.custom[unitKey].push({ id: id, name: name, addedAt: Date.now() });
+
+  addFor = null;
+  if (!save()) return;
+  buildIndex();
+  render();
+  toast('اتضاف: ' + name);
+}
+
+function removeCustomLesson(key){
+  const info = LESSONS.get(key);
+  if (!info || !info.custom) return;
+  const ok = window.confirm('هتحذف «' + info.name + '» وكل علاماته؟');
+  if (!ok) return;
+
+  const list = state.custom[info.unitKey] || [];
+  state.custom[info.unitKey] = list.filter(c => c.id !== info.customId);
+  if (!state.custom[info.unitKey].length) delete state.custom[info.unitKey];
+
+  delete state.lessons[key];
+  state.sessions = state.sessions.filter(s => s.k !== key);
+
+  save();
+  buildIndex();
+  render();
+  toast('اتحذف: ' + info.name);
+}
+
 /* ---------------- توست ---------------- */
 
 function toast(msg, action){
@@ -807,7 +925,8 @@ function exportBackup(){
     exportedAt: new Date().toISOString(),
     settings: state.settings,
     lessons: state.lessons,
-    sessions: state.sessions
+    sessions: state.sessions,
+    custom: state.custom
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -843,6 +962,7 @@ function importBackup(file){
     try { safeSet(LS_BAK, JSON.stringify(state)); } catch (e) {}
     state = next;
     if (!save()) return;
+    buildIndex();
     closeSheet();
     location.hash = '#/home';
     render();
@@ -878,6 +998,8 @@ function render(){
   }
 
   screen.innerHTML = html;
+  const addInput = screen.querySelector('.add-input');
+  if (addInput) addInput.focus();
   screen.classList.toggle('home', !(hash.indexOf('#/subject/') === 0 || hash === '#/subjects' || hash === '#/review' || hash === '#/stats' || hash === '#/settings'));
   updateTabs(hash);
   document.title = 'مذاكرتي';
@@ -933,6 +1055,23 @@ document.addEventListener('click', function(e){
     return;
   }
 
+  if (action === 'add-lesson') {
+    addFor = el.dataset.unit;
+    render();
+    return;
+  }
+
+  if (action === 'cancel-add') {
+    addFor = null;
+    render();
+    return;
+  }
+
+  if (action === 'del-lesson') {
+    removeCustomLesson(el.dataset.key);
+    return;
+  }
+
   if (action === 'clear-review') {
     const key = el.dataset.key;
     setLessonState(key, 'done');
@@ -941,6 +1080,14 @@ document.addEventListener('click', function(e){
   }
 
   if (action === 'export') { exportBackup(); return; }
+});
+
+document.addEventListener('submit', function(e){
+  const form = e.target.closest('.add-form');
+  if (!form) return;
+  e.preventDefault();
+  const input = form.querySelector('.add-input');
+  addCustomLesson(form.dataset.unit, input ? input.value : '');
 });
 
 document.addEventListener('change', function(e){
