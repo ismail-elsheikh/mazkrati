@@ -19,6 +19,13 @@
 <div class="app">
   <main id="screen" class="screen"></main>
 
+  <div id="timer-strip" class="timer-strip" hidden>
+    <span class="ts-dot" aria-hidden="true"></span>
+    <span class="ts-label" id="ts-label"></span>
+    <span class="ts-time" id="ts-time" aria-live="off">0:00</span>
+    <button class="ts-stop" type="button" data-action="timer-stop">وقف</button>
+  </div>
+
   <nav class="tabbar" aria-label="أقسام التطبيق">
     <button class="tab" data-tab="home" data-action="go" data-href="#/home">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -70,6 +77,31 @@
     <div class="overlay-num"></div>
     <p class="overlay-line"></p>
     <button class="btn" data-action="close-overlay">تمام</button>
+  </div>
+</div>
+
+<div id="timer-sheet" class="sheet" hidden>
+  <div class="sheet-backdrop" data-action="close-timer-sheet"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="timer-sheet-title">
+    <div class="sheet-head">
+      <span class="sheet-title" id="timer-sheet-title">تايمر مذاكرة</span>
+      <button class="icon-btn" data-action="close-timer-sheet" aria-label="قفل">✕</button>
+    </div>
+    <div class="chips" id="timer-chips"></div>
+    <label class="field"><span>الدرس (اختياري)</span>
+      <select id="timer-lesson"></select>
+    </label>
+    <button class="btn" data-action="timer-start">ابدأ التايمر</button>
+    <p class="hint small">التايمر بيمشي لوحده حتى لو قفلت التطبيق. هتلاقيه فوق التبويبات وتقدر توقفه من هناك.</p>
+  </div>
+</div>
+
+<div id="timer-ask" class="overlay" hidden aria-hidden="true">
+  <div class="overlay-card" role="dialog" aria-modal="true" aria-label="التايمر شغال من وقت طويل">
+    <div class="ta-num" id="ta-num"></div>
+    <p class="overlay-line" id="ta-line"></p>
+    <button class="btn" data-action="timer-ask-keep">احسبه</button>
+    <button class="btn ghost" data-action="timer-ask-drop">الغيه</button>
   </div>
 </div>
 
