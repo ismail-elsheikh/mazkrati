@@ -71,7 +71,8 @@ const FLAME_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="fo" 
 const ICONS = {
   gear: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
   back: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
-  check: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>'
+  check: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.4V12l3.2 2"/></svg>'
 };
 
 /* ---------------- التخزين ---------------- */
@@ -98,6 +99,7 @@ function blankState(){
   return {
     v: 1, settings: Object.assign({}, DEFAULTS),
     lessons: {}, sessions: [], custom: {},
+    times: [], timer: null,
     milestones: {}, noticeDay: ''
   };
 }
@@ -146,6 +148,30 @@ function normalize(raw){
         clean.push({ id: String(item.id || 'c' + clean.length), name: name, addedAt: Number(item.addedAt) || 0 });
       }
       if (clean.length) out.custom[unitKey] = clean;
+    }
+  }
+
+  if (Array.isArray(s.times)) {
+    out.times = s.times
+      .filter(x => x && typeof x === 'object' &&
+        typeof x.d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.d) &&
+        typeof x.s === 'string' && Number(x.dur) > 0)
+      .map(x => ({
+        id: String(x.id || 't' + Math.round(Number(x.dur) * 1000)),
+        d: x.d,
+        s: String(x.s || ''),
+        k: typeof x.k === 'string' ? x.k : '',
+        start: Number(x.start) || 0,
+        dur: Math.round(Number(x.dur)),
+        m: x.m ? 1 : 0
+      }));
+  }
+
+  // تايمر شغال وقت القفل: بنحتفظ بوقت البداية بس، والباقي بيتحسب من الساعة.
+  if (s.timer && typeof s.timer === 'object' && typeof s.timer.s === 'string' && s.timer.s) {
+    const start = Number(s.timer.start);
+    if (start > 0 && start <= Date.now() + 60000) {
+      out.timer = { s: s.timer.s, k: typeof s.timer.k === 'string' ? s.timer.k : '', start: start };
     }
   }
 
@@ -380,6 +406,7 @@ function totalLessons(){
 function studiedDaysSet(){
   const set = new Set();
   for (const s of state.sessions) set.add(s.d);
+  for (const t of state.times) set.add(t.d);
   return set;
 }
 
@@ -414,6 +441,71 @@ function countToday(t){
   const set = new Set();
   for (const s of state.sessions) if (s.d === t) set.add(s.k);
   return set.size;
+}
+
+/* ---------------- الوقت ---------------- */
+
+// التايمر بيسجل وقت البداية بس، والباقي بيتحسب من ساعة الموبايل.
+// كده لو التطبيق اتقفل أو الموبايل نام، الوقت لسه مظبوط لما يرجع.
+const LONG_TIMER_SECONDS = 6 * 3600;   // أكتر من كده بنسأله الأول
+
+function secondsOn(day){
+  let n = 0;
+  for (const t of state.times) if (t.d === day) n += t.dur;
+  return n;
+}
+
+function secondsTotal(){
+  let n = 0;
+  for (const t of state.times) n += t.dur;
+  return n;
+}
+
+function secondsForSubject(subId){
+  let n = 0;
+  for (const t of state.times) if (t.s === subId) n += t.dur;
+  return n;
+}
+
+function hasActivity(day){
+  return countToday(day) > 0 || secondsOn(day) > 0;
+}
+
+function arHours(n){
+  if (n === 1) return 'ساعة';
+  if (n === 2) return 'ساعتين';
+  if (n <= 10) return n + ' ساعات';
+  return n + ' ساعة';
+}
+function arMinutes(n){
+  if (n === 1) return 'دقيقة';
+  if (n === 2) return 'دقيقتين';
+  if (n <= 10) return n + ' دقايق';
+  return n + ' دقيقة';
+}
+
+// ساعات ودقايق بالعربي، من غير ثواني.
+function fmtDur(sec){
+  const mins = Math.round(Math.max(0, sec) / 60);
+  if (mins <= 0) return sec > 0 ? 'أقل من دقيقة' : '0 دقيقة';
+  const h = Math.floor(mins / 60), m = mins % 60;
+  if (h === 0) return arMinutes(m);
+  if (m === 0) return arHours(h);
+  return arHours(h) + ' و' + arMinutes(m);
+}
+
+// عدّاد الشريط: دقايق:ثواني، ولو عدّى ساعة بيبقى ساعات:دقايق:ثواني.
+function fmtClock(sec){
+  const total = Math.max(0, Math.floor(sec));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const ss = total % 60;
+  return h > 0 ? h + ':' + pad2(m) + ':' + pad2(ss) : m + ':' + pad2(ss);
+}
+
+function subjectName(subId){
+  const sub = SUBJECTS.find(x => x.id === subId);
+  return sub ? sub.name : '';
 }
 
 function weekStart(t){
@@ -544,7 +636,7 @@ function motivFor(day){
 }
 
 function streakCard(t, s, done, goal){
-  const lit = countToday(t) > 0;
+  const lit = hasActivity(t);
   const goalMet = done > 0 && done >= goal;
   const lvl = goalMet ? 5 : flameLevel(s);
   const cls = 'flame-box ' + (lit ? 'lit l' + lvl : 'cold') + (flamePop ? ' pop' : '');
@@ -571,6 +663,7 @@ function viewHome(){
   const waiting = reviewList().length;
   const pct = Math.min(100, Math.round(done / goal * 100));
   const started = state.sessions.length > 0;
+  const secsToday = secondsOn(t);
 
   return '' +
   '<header class="topbar">' +
@@ -587,9 +680,19 @@ function viewHome(){
       '<div class="stat-num">' + done + '<span class="of">/' + goal + '</span></div>' +
       '<div class="stat-lbl">دروس النهارده</div>' +
       '<div class="bar"><i style="width:' + pct + '%"></i></div>' +
+      (secsToday > 0
+        ? '<div class="goal-time"><span>وقت النهارده</span><b>' + esc(fmtDur(secsToday)) + '</b></div>'
+        : '') +
     '</div>' +
 
     lastStudiedLine() +
+
+    '<button class="row-link timer-link" data-action="open-timer">' +
+      '<span class="timer-link-txt">' + ICONS.clock + '<span>' +
+        (state.timer ? 'التايمر شغال · ' + esc(timerLabel()) : 'ابدأ تايمر مذاكرة') +
+      '</span></span>' +
+      '<span class="chev" aria-hidden="true">‹</span>' +
+    '</button>' +
 
     (waiting > 0
       ? '<button class="row-link" data-action="go" data-href="#/review">' +
@@ -734,12 +837,21 @@ function viewSubject(id){
     '</div>';
   }).join('');
 
+  const subSecs = secondsForSubject(sub.id);
+
   return header(sub.name, '#/subjects') +
     '<div class="card subj-summary">' +
       '<span><b>' + st.done + '/' + st.total + '</b> تمام</span>' +
       '<span><b>' + st.review + '</b> محتاج مراجعة</span>' +
+      (subSecs > 0 ? '<span><b>' + esc(fmtDur(subSecs)) + '</b> وقت</span>' : '') +
       '<span class="age ' + level + '">' + ageLabel(st.daysSince) + '</span>' +
     '</div>' +
+    '<button class="row-link timer-link" data-action="open-timer" data-sub="' + esc(sub.id) + '">' +
+      '<span class="timer-link-txt">' + ICONS.clock + '<span>' +
+        (state.timer && state.timer.s === sub.id ? 'التايمر شغال على المادة دي' : 'شغّل تايمر على المادة دي') +
+      '</span></span>' +
+      '<span class="chev" aria-hidden="true">‹</span>' +
+    '</button>' +
     (st.total
       ? '<p class="hint">دوس على الدرس عشان يتحول «تمام»، ودوس تاني عشان ترجعه. الزرار الصغير «مراجعة» لو محتاج ترجعله.</p>'
       : emptyCurriculumCard()) +
@@ -793,14 +905,73 @@ function viewStats(){
   const review = countByState('review');
   const allDays = studiedDaysSet().size;
 
+  const secsTotal = secondsTotal();
+  const secsWeek = secondsBetween(week.start, t);
+
   const rows = [
     ['السلسلة الحالية', s + (s === 1 ? ' يوم' : ' أيام'), ''],
     ['أطول سلسلة', best + (best === 1 ? ' يوم' : ' أيام'), ''],
     ['أيام مذاكرة الأسبوع ده', week.days + ' من ' + week.of, ''],
     ['إجمالي أيام المذاكرة', allDays + (allDays === 1 ? ' يوم' : ' أيام'), ''],
     ['دروس خلصتها', done + ' من ' + total, ''],
-    ['مستنية مراجعة', review + (review === 1 ? ' درس' : ' درس'), '']
+    ['مستنية مراجعة', review + (review === 1 ? ' درس' : ' درس'), ''],
+    ['إجمالي وقت المذاكرة', fmtDur(secsTotal), ''],
+    ['وقت الأسبوع ده', fmtDur(secsWeek), ''],
+    ['وقت النهارده', fmtDur(secondsOn(t)), '']
   ];
+
+  const timeBySubject = visibleSubjects()
+    .map(sub => ({ sub: sub, secs: secondsForSubject(sub.id) }))
+    .filter(x => x.secs > 0)
+    .sort((a, b) => b.secs - a.secs);
+
+  const subjectTimeCard = timeBySubject.length
+    ? '<div class="card" style="margin-top:10px;padding:4px 16px 18px">' +
+        '<div class="form-t">وقت كل مادة</div>' +
+        '<div class="stat-list">' +
+          timeBySubject.map(x =>
+            '<div class="stat-row"><span>' + esc(x.sub.name) + '</span><b>' + esc(fmtDur(x.secs)) + '</b></div>'
+          ).join('') +
+        '</div>' +
+      '</div>'
+    : '';
+
+  // نفس فترة إحصائيات الدروس: الأسبوع اللي بيبدأ السبت.
+  const dayRows = [];
+  for (let k = week.start; k <= t; k = dayKey(addDays(parseDay(k), 1))) {
+    const secs = secondsOn(k);
+    dayRows.push('<div class="stat-row"><span>' + esc(shortDayLabel(k)) + '</span><b>' +
+      (secs > 0 ? esc(fmtDur(secs)) : '—') + '</b></div>');
+  }
+  const weekTimeCard = '<div class="card" style="margin-top:10px;padding:4px 16px 18px">' +
+      '<div class="form-t">وقت كل يوم · الأسبوع ده</div>' +
+      '<div class="stat-list">' + dayRows.join('') + '</div>' +
+    '</div>';
+
+  const subChoices = visibleSubjects().map(x =>
+    '<option value="' + esc(x.id) + '">' + esc(x.name) + '</option>'
+  ).join('');
+
+  const manualCard = '<form class="card form" id="manual-form" style="margin-top:10px">' +
+      '<div class="form-t">ضيف وقت يدوي</div>' +
+      '<p class="hint small">لو نسيت تشغّل التايمر، اكتب الوقت هنا.</p>' +
+      '<label class="field"><span>المادة</span>' +
+        '<select id="manual-sub">' + subChoices + '</select>' +
+      '</label>' +
+      '<label class="field"><span>الدرس (اختياري)</span>' +
+        '<select id="manual-lesson">' + lessonOptionsHtml(visibleSubjects().length ? visibleSubjects()[0].id : '', true) + '</select>' +
+      '</label>' +
+      '<label class="field"><span>ساعات</span>' +
+        '<input type="number" inputmode="numeric" min="0" max="24" id="manual-hours" value="0">' +
+      '</label>' +
+      '<label class="field"><span>دقايق</span>' +
+        '<input type="number" inputmode="numeric" min="0" max="59" id="manual-minutes" value="0">' +
+      '</label>' +
+      '<label class="field"><span>اليوم</span>' +
+        '<input type="date" id="manual-day" value="' + t + '" max="' + t + '">' +
+      '</label>' +
+      '<button class="btn" type="submit">ضيف الوقت</button>' +
+    '</form>';
 
   const perSubject = visibleSubjects().map(sub => {
     const st = subjectStats(sub, t);
@@ -818,7 +989,10 @@ function viewStats(){
       ).join('') +
     '</div></div>' +
     '<p class="hint">الأسبوع بيبدأ السبت.</p>' +
-    (total ? '<div class="card" style="margin-top:10px;padding:4px 16px 18px"><div class="form-t">نسبة كل مادة</div>' + perSubject + '</div>' : emptyCurriculumCard());
+    subjectTimeCard +
+    weekTimeCard +
+    (total ? '<div class="card" style="margin-top:10px;padding:4px 16px 18px"><div class="form-t">نسبة كل مادة</div>' + perSubject + '</div>' : emptyCurriculumCard()) +
+    manualCard;
 }
 
 function viewSettings(){
@@ -851,7 +1025,7 @@ function viewSettings(){
     '<label class="btn ghost">استيراد نسخة' +
       '<input type="file" accept="application/json,.json" id="import-file" hidden>' +
     '</label>' +
-    '<p class="hint small">التسجيلات: ' + state.sessions.length + ' · الدروس: ' + lessonCount + '</p>' +
+    '<p class="hint small">التسجيلات: ' + state.sessions.length + ' · جلسات الوقت: ' + state.times.length + ' · الدروس: ' + lessonCount + '</p>' +
   '</div>' +
 
   '<p class="privacy">بياناتك كلها على الموبايل ده بس. التطبيق مش بيكلم أي سيرفر ولا بيبعت أي حاجة، ومحدش تاني بيشوفها.</p>';
@@ -924,6 +1098,235 @@ function renderSheet(){
   if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 
+/* ---------------- التايمر ---------------- */
+
+let timerTick = null;
+let timerSheetSubject = null;
+
+function runningSeconds(){
+  return state.timer ? Math.max(0, Math.round((Date.now() - state.timer.start) / 1000)) : 0;
+}
+
+function timerLabel(){
+  if (!state.timer) return '';
+  const info = state.timer.k ? LESSONS.get(state.timer.k) : null;
+  const name = subjectName(state.timer.s) || 'مذاكرة';
+  return info ? name + ' · ' + info.name : name;
+}
+
+function renderTimerStrip(){
+  const strip = document.getElementById('timer-strip');
+  if (!strip) return;
+  const running = !!state.timer;
+  strip.hidden = !running;
+  document.body.classList.toggle('timer-on', running);
+  if (!running) { stopTimerTick(); return; }
+  const label = document.getElementById('ts-label');
+  if (label) label.textContent = timerLabel();
+  const time = document.getElementById('ts-time');
+  if (time) time.textContent = fmtClock(runningSeconds());
+  startTimerTick();
+}
+
+function startTimerTick(){
+  if (timerTick) return;
+  timerTick = setInterval(function(){
+    const el = document.getElementById('ts-time');
+    if (!el || !state.timer) { stopTimerTick(); return; }
+    el.textContent = fmtClock(runningSeconds());
+  }, 1000);
+}
+function stopTimerTick(){
+  if (timerTick) { clearInterval(timerTick); timerTick = null; }
+}
+
+function lessonOptionsHtml(subId, withUnit){
+  let opts = '<option value="">بدون درس</option>';
+  const sub = SUBJECTS.find(x => x.id === subId);
+  if (!sub) return opts;
+  for (const u of sub.units) {
+    for (const l of u.lessons) {
+      opts += '<option value="' + esc(l.key) + '">' +
+        (withUnit ? esc(u.name) + ' · ' : '') + esc(l.name) + '</option>';
+    }
+  }
+  return opts;
+}
+
+function shortDayLabel(key){
+  try {
+    return new Intl.DateTimeFormat('ar-EG', {
+      weekday: 'long', day: 'numeric', month: 'long', numberingSystem: 'latn'
+    }).format(parseDay(key));
+  } catch (e) {
+    return key;
+  }
+}
+
+function secondsBetween(fromKey, toKey){
+  let n = 0;
+  for (const t of state.times) if (t.d >= fromKey && t.d <= toKey) n += t.dur;
+  return n;
+}
+
+function openTimerSheet(subId){
+  hideToast(true);
+  const list = subjectsWithLessons();
+  if (!list.length) {
+    toast(CURRICULUM_STATUS === 'ready' ? 'مفيش دروس متحملة' : 'المنهج لسه ما نزلش');
+    return;
+  }
+  const last = state.times.length ? state.times[state.times.length - 1].s
+    : (state.sessions.length ? state.sessions[state.sessions.length - 1].s : '');
+  timerSheetSubject = subId && list.some(x => x.id === subId) ? subId
+    : (list.some(x => x.id === last) ? last : list[0].id);
+  renderTimerSheet();
+  const el = document.getElementById('timer-sheet');
+  if (!el) return;
+  el.hidden = false;
+  el.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeTimerSheet(){
+  const el = document.getElementById('timer-sheet');
+  if (!el) return;
+  el.hidden = true;
+  el.setAttribute('aria-hidden', 'true');
+  document.body.style.overflow = '';
+}
+
+function renderTimerSheet(){
+  const chipsEl = document.getElementById('timer-chips');
+  const sel = document.getElementById('timer-lesson');
+  if (!chipsEl || !sel) return;
+  const list = subjectsWithLessons();
+  if (!list.some(x => x.id === timerSheetSubject)) timerSheetSubject = list.length ? list[0].id : null;
+
+  chipsEl.innerHTML = list.map(x =>
+    '<button class="chip" data-action="timer-subject" data-id="' + esc(x.id) + '" aria-pressed="' + (x.id === timerSheetSubject) + '">' + esc(x.name) + '</button>'
+  ).join('');
+
+  const sub = list.find(x => x.id === timerSheetSubject);
+  let opts = '<option value="">بدون درس</option>';
+  if (sub) {
+    for (const u of sub.units) {
+      for (const l of u.lessons) {
+        opts += '<option value="' + esc(l.key) + '">' + esc(u.name) + ' · ' + esc(l.name) + '</option>';
+      }
+    }
+  }
+  sel.innerHTML = opts;
+
+  const active = chipsEl.querySelector('[aria-pressed="true"]');
+  if (active && active.scrollIntoView) active.scrollIntoView({ block: 'nearest', inline: 'center' });
+}
+
+function maybeMilestone(day){
+  const n = streak(day);
+  if (MILESTONES.indexOf(n) >= 0 && !state.milestones[n]) {
+    state.milestones[n] = day;
+    save();
+    showMilestone(n);
+  }
+}
+
+function startTimer(subId, lessonKey){
+  if (!subId) return;
+  if (state.timer) {
+    const ok = window.confirm('فيه تايمر شغال على ' + timerLabel() + '. أوقفه وأسجّل وقته وأبدأ واحد جديد؟');
+    if (!ok) return;
+    stopTimer(true);   // بيسجّل الوقت القديم من غير رسالة
+  }
+  state.timer = { s: subId, k: lessonKey || '', start: Date.now() };
+  if (!save()) { state.timer = null; renderTimerStrip(); return; }
+  closeTimerSheet();
+  renderTimerStrip();
+  render();
+  toast('التايمر شغال على ' + (subjectName(subId) || 'مذاكرة'));
+}
+
+function stopTimer(silent){
+  const t = state.timer;
+  if (!t) return null;
+  const dur = Math.max(0, Math.round((Date.now() - t.start) / 1000));
+  state.timer = null;
+  stopTimerTick();
+
+  let saved = null;
+  if (dur >= 60) {
+    saved = {
+      id: 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      d: dayKey(new Date(t.start)), s: t.s, k: t.k || '',
+      start: t.start, dur: dur, m: 0
+    };
+    state.times.push(saved);
+  }
+  if (!save()) { renderTimerStrip(); return null; }
+
+  renderTimerStrip();
+  render();
+  if (silent) return saved;
+
+  if (saved) {
+    toast('اتسجل: ' + (subjectName(saved.s) || 'مذاكرة') + ' · ' + fmtDur(saved.dur),
+      { label: 'تراجع', fn: function(){ undoTime(saved.id); } });
+    maybeMilestone(saved.d);
+  } else {
+    toast('الوقت كان أقل من دقيقة، مش هيتحسب');
+  }
+  return saved;
+}
+
+function undoTime(id){
+  const i = state.times.findIndex(t => t.id === id);
+  if (i < 0) return;
+  state.times.splice(i, 1);
+  save();
+  render();
+  toast('اتشال');
+}
+
+function addManualTime(subId, lessonKey, hours, minutes, day){
+  const secs = Math.round((Math.max(0, Number(hours) || 0) * 3600) + (Math.max(0, Number(minutes) || 0) * 60));
+  if (!subId || secs < 60) { toast('حدد الوقت الأول'); return false; }
+  const t = todayKey();
+  let d = /^\d{4}-\d{2}-\d{2}$/.test(String(day)) ? day : t;
+  if (d > t) d = t;
+  const rec = {
+    id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+    d: d, s: subId, k: lessonKey || '',
+    start: parseDay(d).getTime() + 12 * 3600000, dur: secs, m: 1
+  };
+  state.times.push(rec);
+  if (!save()) return false;
+  render();
+  toast('اتضاف: ' + fmtDur(secs) + ' · ' + (subjectName(subId) || ''), { label: 'تراجع', fn: function(){ undoTime(rec.id); } });
+  if (d === t) maybeMilestone(d);
+  return true;
+}
+
+function askLongTimer(){
+  if (!state.timer) return;
+  const secs = runningSeconds();
+  if (secs < LONG_TIMER_SECONDS) return;
+  const el = document.getElementById('timer-ask');
+  if (!el) return;
+  const num = document.getElementById('ta-num');
+  const line = document.getElementById('ta-line');
+  if (num) num.textContent = fmtDur(secs);
+  if (line) line.textContent = 'التايمر شغال على ' + timerLabel() + ' من ' + fmtDur(secs) + '. أحسب الوقت ده ولا ألغيه؟';
+  el.hidden = false;
+  el.setAttribute('aria-hidden', 'false');
+}
+
+function closeTimerAsk(){
+  const el = document.getElementById('timer-ask');
+  if (!el) return;
+  el.hidden = true;
+  el.setAttribute('aria-hidden', 'true');
+}
+
 /* ---------------- تسجيل ---------------- */
 
 function logLesson(key, st){
@@ -944,12 +1347,7 @@ function logLesson(key, st){
   render();
   flamePop = false;
 
-  const nowStreak = streak(d);
-  if (MILESTONES.indexOf(nowStreak) >= 0 && !state.milestones[nowStreak]) {
-    state.milestones[nowStreak] = d;
-    save();
-    showMilestone(nowStreak);
-  }
+  maybeMilestone(d);
   toast((st === 'done' ? 'تمام · ' : 'مراجعة · ') + info.subjectName + ' · ' + info.name,
     { label: 'تراجع', fn: undoLog });
 }
@@ -1117,6 +1515,8 @@ function exportBackup(){
     settings: state.settings,
     lessons: state.lessons,
     sessions: state.sessions,
+    times: state.times,
+    timer: state.timer,
     custom: state.custom
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -1142,7 +1542,7 @@ function importBackup(file){
       return;
     }
     const src = parsed && parsed.state && typeof parsed.state === 'object' ? parsed.state : parsed;
-    if (!src || typeof src !== 'object' || (!src.lessons && !src.sessions)) {
+    if (!src || typeof src !== 'object' || (!src.lessons && !src.sessions && !src.times)) {
       toast('الملف ده مش نسخة احتياطية من مذاكرتي');
       return;
     }
@@ -1224,6 +1624,26 @@ document.addEventListener('click', function(e){
   if (action === 'open-sheet') { openSheet(); return; }
   if (action === 'close-sheet') { closeSheet(); return; }
 
+  if (action === 'open-timer') { openTimerSheet(el.dataset.sub || null); return; }
+  if (action === 'close-timer-sheet') { closeTimerSheet(); return; }
+  if (action === 'timer-subject') { timerSheetSubject = el.dataset.id; renderTimerSheet(); return; }
+  if (action === 'timer-start') {
+    const sel = document.getElementById('timer-lesson');
+    startTimer(timerSheetSubject, sel ? sel.value : '');
+    return;
+  }
+  if (action === 'timer-stop') { stopTimer(false); return; }
+  if (action === 'timer-ask-keep') { closeTimerAsk(); stopTimer(false); return; }
+  if (action === 'timer-ask-drop') {
+    closeTimerAsk();
+    state.timer = null;
+    save();
+    renderTimerStrip();
+    render();
+    toast('اتلغى التايمر');
+    return;
+  }
+
   if (action === 'sheet-subject') {
     sheetSubject = el.dataset.id;
     renderSheet();
@@ -1289,11 +1709,29 @@ document.addEventListener('click', function(e){
 });
 
 document.addEventListener('submit', function(e){
-  const form = e.target.closest('.add-form');
-  if (!form) return;
-  e.preventDefault();
-  const input = form.querySelector('.add-input');
-  addCustomLesson(form.dataset.unit, input ? input.value : '');
+  const addForm = e.target.closest('.add-form');
+  if (addForm) {
+    e.preventDefault();
+    const input = addForm.querySelector('.add-input');
+    addCustomLesson(addForm.dataset.unit, input ? input.value : '');
+    return;
+  }
+
+  if (e.target && e.target.id === 'manual-form') {
+    e.preventDefault();
+    const sub = document.getElementById('manual-sub');
+    const lesson = document.getElementById('manual-lesson');
+    const hours = document.getElementById('manual-hours');
+    const minutes = document.getElementById('manual-minutes');
+    const day = document.getElementById('manual-day');
+    addManualTime(
+      sub ? sub.value : '',
+      lesson ? lesson.value : '',
+      hours ? hours.value : 0,
+      minutes ? minutes.value : 0,
+      day ? day.value : ''
+    );
+  }
 });
 
 document.addEventListener('change', function(e){
@@ -1316,6 +1754,12 @@ document.addEventListener('change', function(e){
     return;
   }
 
+  if (e.target && e.target.id === 'manual-sub') {
+    const lesson = document.getElementById('manual-lesson');
+    if (lesson) lesson.innerHTML = lessonOptionsHtml(e.target.value, true);
+    return;
+  }
+
   if (e.target && e.target.id === 'import-file') {
     const file = e.target.files && e.target.files[0];
     if (file) importBackup(file);
@@ -1323,7 +1767,10 @@ document.addEventListener('change', function(e){
 });
 
 document.addEventListener('keydown', function(e){
-  if (e.key === 'Escape' && !document.getElementById('sheet').hidden) closeSheet();
+  if (e.key !== 'Escape') return;
+  const timerSheet = document.getElementById('timer-sheet');
+  if (timerSheet && !timerSheet.hidden) { closeTimerSheet(); return; }
+  if (!document.getElementById('sheet').hidden) closeSheet();
 });
 
 window.addEventListener('hashchange', function(){
@@ -1337,6 +1784,14 @@ async function init(){
   render();
   await loadCurriculum();
   render();
+
+  renderTimerStrip();
+  askLongTimer();
+
+  // لما يرجع للتطبيق بعد ما الموبايل نام، الوقت بيتحسب من الساعة على طول.
+  document.addEventListener('visibilitychange', function(){
+    if (!document.hidden) renderTimerStrip();
+  });
 
   checkStreakBreak();
 
